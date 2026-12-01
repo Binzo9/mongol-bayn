@@ -482,7 +482,7 @@ async function mqttDB(){
   if(!ok)return null;
   const sub=t=>{if(!subd[t]){subd[t]=1;live.forEach(c=>c.subscribe(t,{qos:1}))}};
   return{doc:p=>{const t=T(p);return{
-    get:()=>new Promise(res=>{if(cache[t])return res(snap(cache[t]));let done=false;const f=s=>{if(done)return;done=true;L[t]=(L[t]||[]).filter(x=>x!==f);res(s)};(L[t]=L[t]||[]).push(f);sub(t);setTimeout(()=>f(snap(cache[t]||null)),7000)}),
+    get:()=>new Promise(res=>{if(cache[t])return res(snap(cache[t]));let done=false;const f=s=>{if(done)return;done=true;L[t]=(L[t]||[]).filter(x=>x!==f);res(s)};(L[t]=L[t]||[]).push(f);sub(t);setTimeout(()=>f(snap(cache[t]||null)),15000)}),
     set:d=>{cache[t]=d;const m=JSON.stringify(d);if(!live.length)return Promise.reject(new Error('offline'));
       return Promise.any(live.map(c=>new Promise((ok,no)=>c.publish(t,m,{qos:1,retain:true},e=>e?no(e):ok()))))},
     onSnapshot:(next,err)=>{(L[t]=L[t]||[]).push(next);sub(t);if(cache[t])setTimeout(()=>next(snap(cache[t])),0);return()=>{L[t]=(L[t]||[]).filter(x=>x!==next)}}}}}}
@@ -508,8 +508,7 @@ $('create').onclick=async()=>{if(!O.db)return oerr('Онлайн горим од
 $('join').onclick=async()=>{if($('join').disabled)return;$('join').disabled=true;try{await joinRoom()}finally{$('join').disabled=false}};
 async function joinRoom(){if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
   const code=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return oerr('4 үсэгтэй код оруулна уу');
-  let s;try{s=await O.db.doc('games/'+code).get()}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}
-  if(!s.exists){oerr('Өрөөг хайж байна…');await new Promise(r=>setTimeout(r,2500));try{s=await O.db.doc('games/'+code).get()}catch(e){}}
+  oerr('Өрөөг хайж байна… (15 сек хүртэл)');let s;try{s=await O.db.doc('games/'+code).get()}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}
   if(!s||!s.exists)return oerr('Ийм өрөө олдсонгүй. Кодоо шалгаад дахин оролдоно уу.');oerr('');const d=clone(s.data());
   if(!d.P.some(p=>p.uid===O.me)){
     if(d.phase!=='lobby'){oerr('Тоглоом аль хэдийн эхэлсэн — үзэгчээр нэгдлээ');}
