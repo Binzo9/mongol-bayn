@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Монгол Баян</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, festive — a Naadam-night board game
+   IDEA: a felt game board laid out like a map of Mongolia's aimags
+   PICTURE: the board itself, full width, with dice in its centre
+   COLOUR and TYPE: deep night-sky blue, flag red, Soyombo gold; Rubik
+   LAYOUT: small title, board, controls inside board, players and log below */
+:root{color-scheme:dark;--bg:#081a38;--bd:#0f2a55;--cell:#163a70;--cell2:#1c4683;--ink:#eef3ff;--mut:#9fb3d9;--red:#d7262e;--gold:#f2b632}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0,#12346b,var(--bg) 60%);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#2a5193;color:var(--ink);font-weight:600}
+button.pr{background:var(--gold);color:#1a1200}button.rd{background:var(--red)}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px max(3vw,8px) 4px;max-width:640px;margin:auto}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.5px}h1 b{color:var(--gold)}
+header button{min-height:36px;font-size:14px;background:#1c3e78}
+.wrap{max-width:640px;margin:auto;padding:0 max(2vw,6px) 30px}
+#board{display:grid;grid-template:2fr repeat(9,1fr) 2fr/2fr repeat(9,1fr) 2fr;aspect-ratio:1;width:100%;gap:2px;background:var(--bd);padding:2px;border-radius:12px;box-shadow:0 20px 50px #0008}
+.c{position:relative;background:var(--cell);border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,1.85vw,11px);line-height:1.05;text-align:center;cursor:pointer;padding:1px}
+.c .bar{position:absolute;background:var(--g)}
+.top .bar{left:0;right:0;bottom:0;height:16%}.bot .bar{left:0;right:0;top:0;height:16%}
+.lft .bar{top:0;bottom:0;right:0;width:16%}.rgt .bar{top:0;bottom:0;left:0;width:16%}
+.top,.bot{flex-direction:column}.top .in,.bot .in{writing-mode:vertical-rl;transform:rotate(180deg)}
+.in{display:flex;flex-direction:column;align-items:center;gap:2px}
+.nm{font-weight:600;white-space:nowrap}.lft .nm,.rgt .nm{white-space:normal;overflow-wrap:anywhere}.pc{color:var(--mut);font-size:.9em}
+.ic{font-size:1.6em;font-weight:800;line-height:1}
+.cor{background:var(--cell2);font-weight:800;font-size:clamp(8px,2.1vw,13px)}
+.cor .ic{font-size:2em}
+.c.own{box-shadow:inset 0 0 0 2px var(--oc)}.c.own::after{content:"";position:absolute;width:16%;max-width:9px;aspect-ratio:1;border-radius:50%;background:var(--oc);top:2px;right:2px}
+.c.mort>.in{opacity:.35}
+.hs{position:absolute;font-size:.95em;color:#7dff9e;font-weight:800;letter-spacing:-1px;text-shadow:0 1px 2px #000}
+.top .hs{bottom:16%}.bot .hs{top:16%}.lft .hs{right:16%}.rgt .hs{left:16%}
+.tk{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0;pointer-events:none}.tk.many .hz{width:clamp(9px,2.5vw,15px)}
+.tok{width:clamp(9px,2.6vw,15px);aspect-ratio:1;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 2px 4px #000a;transition:transform .15s}
+.tok.now{transform:scale(1.25)}
+.hz{width:clamp(12px,3.3vw,20px);height:auto;aspect-ratio:30/34;color:var(--pc);overflow:visible;filter:drop-shadow(0 2px 2px #000a);flex:none}
+.hz use{stroke:#fff;stroke-width:1.6px;stroke-linejoin:round;paint-order:stroke}
+.hz.fl{transform:scaleX(-1)}.hz.now{transform:scale(1.2)}.hz.fl.now{transform:scale(-1.2,1.2)}
+.hz.run{animation:gal .34s ease-in-out infinite}.hz.fl.run{animation-name:galf}
+@keyframes gal{0%,100%{transform:translateY(0)}50%{transform:translateY(-35%) rotate(-6deg)}}
+@keyframes galf{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-35%) rotate(-6deg)}}
+.pl .h .hz,.prow .hz,.lp .hz{width:24px}
+@media(prefers-reduced-motion:reduce){.hz.run{animation:none}}
+#ctr{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,10px);padding:6px;background:radial-gradient(circle at 50% 40%,#173f7c,#0b2550);border-radius:6px;position:relative;overflow:hidden}
+#ctr svg.soy{position:absolute;inset:12% 25%;width:50%;height:76%;opacity:.07;pointer-events:none}
+.dice{display:flex;gap:clamp(3px,1.2vw,8px)}
+.sg{display:flex;flex-direction:column;align-items:center;gap:1px;width:clamp(30px,8.6vw,50px)}
+.sg svg{width:100%;height:auto;filter:drop-shadow(0 5px 3px #0009) drop-shadow(0 1px 1px #0006)}
+.sg span{font-size:clamp(9px,2.5vw,12px);font-weight:700;color:#e9dcc0;line-height:1}
+.sg.m span{color:var(--gold)}
+.sg.roll svg{animation:tumble .16s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-6px)}100%{transform:rotate(360deg) translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sg.roll svg{animation:none}}
+.die{width:clamp(34px,10vw,54px);aspect-ratio:1;background:#fff;border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10%;box-shadow:0 5px 0 #c9d3e6,0 8px 14px #0007}
+.die i{width:80%;aspect-ratio:1;border-radius:50%;background:#14213d;place-self:center}.die i.e{background:none}
+.die.roll{animation:sh .1s infinite}@keyframes sh{50%{transform:rotate(14deg) translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}.tok{transition:none}}
+#msg{font-size:clamp(12px,3.2vw,15px);text-align:center;max-width:95%;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+#acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
+#acts button{min-height:40px;font-size:clamp(12px,3.3vw,15px);padding:0 12px}
+.pot{font-size:12px;color:var(--gold)}
+#players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.pl{background:#10305e;border-radius:12px;padding:10px;border:2px solid transparent}
+.pl.cur{border-color:var(--gold)}.pl.out{opacity:.4}
+.pl .h{display:flex;align-items:center;gap:8px;font-weight:700}.pl .h .tok{width:16px;flex:none}
+.pl .m{font-size:20px;font-weight:800;color:var(--gold);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:3px}.chip{width:18px;height:14px;border-radius:3px;background:var(--g);border:0;padding:0;min-height:0;cursor:pointer}.chip.m{opacity:.35}
+.tag{font-size:12px;color:var(--mut);font-weight:500}
+#log{margin-top:12px;background:#0c2347;border-radius:12px;padding:10px 12px;font-size:14px;max-height:170px;overflow:auto;color:#cfdaf3}
+#log div{padding:2px 0;border-bottom:1px solid #ffffff0d}
+details{margin-top:12px;background:#0c2347;border-radius:12px;padding:10px 12px;font-size:14px;color:#cfdaf3}summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:30px}
+.ov{position:fixed;inset:0;background:#030b1ccc;display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}
+.ov[hidden]{display:none}
+.card{background:#10305e;border-radius:16px;padding:18px;width:min(420px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #000a}
+.card h2{margin:0 0 4px;font-size:24px}.card .sub{color:var(--mut);font-size:14px;margin-bottom:10px}
+.gb{height:12px;border-radius:6px;background:var(--g);margin:-18px -18px 14px;border-radius:16px 16px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0;border-bottom:1px solid #ffffff12}td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+tr.on td{color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1 1 45%}
+.prow{display:grid;grid-template-columns:18px 1fr 96px;gap:8px;align-items:center;margin:8px 0}
+input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid #3a63a8;background:#0b2550;color:var(--ink);padding:0 10px;width:100%}
+.bigcard{text-align:center}.bigcard .k{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.5px}.bigcard p{font-size:18px;margin:10px 0 16px}
+.badge{font-size:13px;background:#1c3e78;border-radius:8px;padding:6px 10px;color:var(--gold);font-weight:700}
+.hb{display:flex;gap:6px;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}.tabs button.on{background:var(--gold);color:#1a1200}
+.sec[hidden]{display:none}
+.note{background:#fff;color:#14213d;border-radius:10px;padding:6px 10px;font-size:clamp(11px,3vw,14px);max-width:92%;text-align:center;box-shadow:0 4px 12px #0006}
+.note b{display:block;font-size:11px;letter-spacing:.3px}
+.code{font-size:40px;font-weight:800;letter-spacing:6px;color:var(--gold);text-align:center;margin:6px 0}
+.lp{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff12}
+.err{color:#ff8a8a;font-size:14px;min-height:20px;margin-top:8px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tcols h3{font-size:15px;margin:8px 0 4px}
+.ck{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 0}.ck input{width:20px;min-height:20px;flex:none}
+.ck i{width:10px;height:10px;border-radius:2px;background:var(--g);flex:none}
+.you{font-size:11px;background:var(--gold);color:#1a1200;border-radius:6px;padding:1px 5px;margin-left:2px}
+</style>
+</head>
+<body>
+<header><h1>Монгол <b>Баян</b></h1><div class="hb"><span class="badge" id="room" hidden></span><button id="newg">Шинэ тоглоом</button></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gBone" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fffbf2"/><stop offset=".45" stop-color="#efe0bf"/><stop offset=".8" stop-color="#cfb17c"/><stop offset="1" stop-color="#9f7c48"/></radialGradient>
+<radialGradient id="gHollow" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#8d6a3c"/><stop offset=".55" stop-color="#bf9f6c" stop-opacity=".8"/><stop offset="1" stop-color="#e8d6b0" stop-opacity="0"/></radialGradient>
+<radialGradient id="gHump" cx="42%" cy="35%" r="65%"><stop offset="0" stop-color="#fffdf7"/><stop offset=".6" stop-color="#ead8b2"/><stop offset="1" stop-color="#c3a26c" stop-opacity=".2"/></radialGradient>
+<linearGradient id="gShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="fGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs><symbol id="hz" viewBox="0 0 30 34"><path fill="currentColor" d="M9 26c-.4-4.6 2.2-7.6 4.6-10.4-2.4.4-4.9 1.4-6.8.4-1.6-.8-2-2.6-1-4L13 4.6c.7-1.2 1.6-2.6 2.6-3.6l1 2.4c4.6.4 8.6 4.6 8.6 11 0 4.6-2 7.6-2.4 11.6H9zM6 27.2h18v2.4H6zM3.5 30.4h23v3.1h-23z"/><circle cx="11.5" cy="9.6" r="1.1" fill="#0b1a33"/></symbol></svg>
+<div class="wrap">
+  <div id="board">
+    <div id="ctr">
+      <svg class="soy" viewBox="0 0 100 160" aria-hidden="true"><g fill="#f2b632"><path d="M50 2c6 8 6 14 0 20-6-6-6-12 0-20z"/><circle cx="50" cy="34" r="9"/><path d="M36 46h28a14 14 0 0 1-28 0z"/><rect x="20" y="62" width="60" height="6"/><rect x="20" y="132" width="60" height="6"/><rect x="4" y="62" width="10" height="76"/><rect x="86" y="62" width="10" height="76"/><circle cx="50" cy="100" r="22"/></g></svg>
+      <div class="dice" id="dice"></div>
+      <div class="note" id="note" hidden></div>
+      <div id="msg">Тоглоом эхлүүлнэ үү</div>
+      <div id="acts"></div>
+      <div class="pot" id="pot"></div>
+    </div>
+  </div>
+  <div id="players"></div>
+  <div id="log"></div>
+  <details><summary>Тоглох дүрэм</summary>
+    <p>Ээлжээрээ 4 шагай хаяж (хонь 1, ямаа 2, тэмээ 3, морь 4 нүд), хот аймгуудыг худалдаж авна. Авахгүй бол тэр газар дуудлага худалдаанд орж, бүх тоглогч ээлжлэн үнэ өсгөнө. Бусдын газар дээр буувал түрээс төлнө. Нэг өнгийн бүх газрыг эзэмшвэл түрээс 2 дахин өсч, байшин барих эрхтэй болно (4 байшин, дараа нь зочид буудал ★).</p>
+    <p>Өөрийн ээлжээр газар дээрээ дарж байшин барих, зарах, барьцаалах, «Солилцох» товчоор бусадтай газар, мөнгө солилцох санал тавьж болно. Эхлэлийг давахад 200₮. Татвар, торгууль «Амралт»-д хуримтлагдаж, тэнд буусан хүн авна. 2 ба түүнээс олон морь буувал «хос морь» — дахин хаяна, 3 удаа дараалвал шорон. Шоронгоос хос морь буулгаж гарна. Хамгийн сүүлд үлдсэн нь ялна.</p>
+    <p>Онлайн: «Шинэ тоглоом» → «Онлайн өрөө» → өрөө үүсгээд 4 үсэгтэй кодоо найздаа өг. Найз чинь энэ хуудсыг нээгээд кодоор нэгдэнэ.</p>
+  </details>
+</div>
+
+<div class="ov" id="setup"><div class="card">
+  <h2>Монгол Баян</h2>
+  <div class="tabs"><button id="tL" class="on">Энэ утсан дээр</button><button id="tO" hidden>Онлайн өрөө</button></div>
+  <div class="sec" id="secL">
+    <div class="sub">2–6 тоглогч. Нэг утсаар ээлжилж эсвэл ботуудтай тоглоорой.</div>
+    <div id="prows"></div>
+    <div class="row"><button id="addp">+ Тоглогч</button><button id="remp">− Тоглогч</button></div>
+    <div class="row"><button class="pr" id="start">Тоглоом эхлэх</button></div>
+    <div class="row"><button id="resume" hidden>Өмнөх тоглоомоо үргэлжлүүлэх</button></div>
+  </div>
+  <div class="sec" id="secO" hidden>
+    <div class="sub">Найзуудтайгаа өөр өөрийн утаснаас тоглоно.</div>
+    <label class="sub" for="oname">Таны нэр</label><input id="oname" maxlength="16" value="Тоглогч">
+    <div class="row"><button class="pr" id="create">Өрөө үүсгэх</button></div>
+    <div class="sub" style="margin-top:14px">Эсвэл найзынхаа өрөөнд нэгдэх:</div>
+    <div class="row"><input id="ocode" maxlength="4" placeholder="КОД" style="flex:1 1 40%;text-transform:uppercase;letter-spacing:3px" autocapitalize="characters"><button id="join">Нэгдэх</button></div>
+    <div class="err" id="oerr"></div>
+  </div>
+</div></div>
+<div class="ov" id="lobby" hidden><div class="card">
+  <h2>Өрөө</h2><div class="sub">Энэ кодыг найздаа илгээ:</div>
+  <div class="code" id="lcode"></div>
+  <div id="lplayers"></div>
+  <div class="row" id="lhost"><button id="lbot">+ Бот нэмэх</button><button id="lrem">− Хасах</button><button class="pr" id="lstart" style="flex-basis:100%">Тоглоом эхлүүлэх</button></div>
+  <div class="sub" id="lwait" style="margin-top:12px"></div>
+  <div class="row"><button id="lleave">Гарах</button></div>
+</div></div>
+<div class="ov" id="modal" hidden><div class="card" id="mc"></div></div>
+
+<script>
+/* ===== FIREBASE ТОХИРГОО =====
+   Claude-аас гадна (GitHub Pages, Usions) онлайн өрөө ажиллуулахын тулд
+   Firebase консолоос авсан firebaseConfig-оо доор хуулж тавина. */
+window.FIREBASE_CONFIG = null;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=n=>Number(n).toLocaleString('en-US')+'₮';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const rnd=n=>Math.floor(Math.random()*n);
+const GR={dorn:['#9b6534','Дорнод бүс'],khuv:['#5ec8e8','Хөвсгөл'],bar:['#e05aa0','Баруун бүс'],han:['#f08a24','Хангай'],gov:['#e2483f','Говь'],hoid:['#f2c230','Хойд бүс'],tov:['#2fae64','Төв аймаг'],ub:['#3d6cf0','Улаанбаатар']};
+const R={1:[2,10,30,90,160,250],3:[4,20,60,180,320,450],6:[6,30,90,270,400,550],8:[6,30,90,270,400,550],9:[8,40,100,300,450,600],11:[10,50,150,450,625,750],13:[10,50,150,450,625,750],14:[12,60,180,500,700,900],16:[14,70,200,550,750,950],18:[14,70,200,550,750,950],19:[16,80,220,600,800,1000],21:[18,90,250,700,875,1050],23:[18,90,250,700,875,1050],24:[20,100,300,750,925,1100],26:[22,110,330,800,975,1150],27:[22,110,330,800,975,1150],29:[24,120,360,850,1025,1200],31:[26,130,390,900,1100,1275],32:[26,130,390,900,1100,1275],34:[28,150,450,1000,1200,1400],37:[35,175,500,1100,1300,1500],39:[50,200,600,1400,1700,2000]};
+const P=(n,s,p,g)=>({t:'prop',n,s,p,g}),RL=(n,s)=>({t:'rail',n,s,p:200}),U=(n,s)=>({t:'util',n,s,p:150});
+const SQ=[{t:'start',n:'Эхлэл',s:'ЭХЛЭЛ'},P('Өндөрхаан','Өндөрхаан',60,'dorn'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Чойбалсан','Чойбалсан',60,'dorn'),{t:'tax',n:'Орлогын татвар',s:'Татвар',amt:200},RL('Чингис хаан нисэх буудал','Нисэх буудал'),P('Мөрөн','Мөрөн',100,'khuv'),{t:'chance',n:'Аз',s:'Аз'},P('Хатгал','Хатгал',100,'khuv'),P('Хөвсгөл нуур','Хөвсгөл',120,'khuv'),
+{t:'jail',n:'Шорон',s:'ШОРОН'},P('Өлгий','Өлгий',140,'bar'),U('Дулааны цахилгаан станц','ДЦС'),P('Ховд','Ховд',140,'bar'),P('Улаангом','Улаангом',160,'bar'),RL('Замын-Үүд өртөө','Замын-Үүд'),P('Цэцэрлэг','Цэцэрлэг',180,'han'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Арвайхээр','Арвайхээр',180,'han'),P('Хархорин','Хархорин',200,'han'),
+{t:'park',n:'Амралт',s:'АМРАЛТ'},P('Алтай','Алтай',220,'gov'),{t:'chance',n:'Аз',s:'Аз'},P('Сайншанд','Сайншанд',220,'gov'),P('Даланзадгад','Даланзадгад',240,'gov'),RL('Сүхбаатар өртөө','Сүхбаатар'),P('Зүүнхараа','Зүүнхараа',260,'hoid'),P('Дархан','Дархан',260,'hoid'),U('Усны компани','Ус сувиг'),P('Эрдэнэт','Эрдэнэт',280,'hoid'),
+{t:'gojail',n:'Шоронд яв',s:'ШОРОНД ЯВ'},P('Тэрэлж','Тэрэлж',300,'tov'),P('Зуунмод','Зуунмод',300,'tov'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Хустай','Хустай',320,'tov'),RL('Улаанбаатар өртөө','УБ өртөө'),{t:'chance',n:'Аз',s:'Аз'},P('Зайсан','Зайсан',350,'ub'),{t:'tax',n:'Тансаг хэрэглээний татвар',s:'Тансаг',amt:100},P('Сүхбаатарын талбай','Талбай',400,'ub')];
+
+const COLS=['#ff4d5a','#ffc531','#36d6c3','#a7e05a','#ff8fe0','#f4f6fb'];
+const hc=i=>i<10?50:i<20?100:i<30?150:200;
+const pos=i=>i===0?[1,1]:i<10?[1,i+1]:i===10?[1,11]:i<20?[i-9,11]:i===20?[11,11]:i<30?[11,31-i]:i===30?[11,1]:[41-i,1];
+const side=i=>i%10===0?'cor':i<10?'top':i<20?'rgt':i<30?'bot':'lft';
+const H=(col,cls='')=>`<svg class="hz ${cls}" style="--pc:${col}" aria-hidden="true"><use href="#hz"/></svg>`;
+const ICON={start:'➜',jail:'▥',park:'◠',gojail:'✕',chest:'◆',chance:'?',tax:'%',util:'ϟ'};
+
+let S=null, mode=null; // mode: 'local' | 'online'
+const O={db:null,me:null,code:null,ref:null,unsub:null};
+
+/* ---------- board ---------- */
+const B=$('board');
+SQ.forEach((q,i)=>{const d=document.createElement('div'),[r,c]=pos(i);d.className='c '+side(i);d.id='c'+i;d.style.gridArea=`${r}/${c}`;
+  if(q.g)d.style.setProperty('--g',GR[q.g][0]);
+  const ic=q.t==='prop'?'':`<span class="ic"${q.t==='chance'?' style="color:#ff7fbf"':q.t==='chest'?' style="color:var(--gold)"':''}>${q.t==='rail'?(i===5?'✈':'▤'):ICON[q.t]||''}</span>`;
+  d.innerHTML=(q.g?'<div class="bar"></div>':'')+`<div class="in">${ic}<span class="nm">${q.s}</span>${q.p?`<span class="pc">${q.p}₮</span>`:q.t==='tax'?`<span class="pc">${q.amt}₮</span>`:''}</div><div class="hs"></div><div class="tk"></div>`;
+  d.onclick=()=>info(i);B.appendChild(d)});
+function face(el,n){const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[4];el.innerHTML=[...Array(9)].map((_,k)=>`<i class="${on.includes(k)?'':'e'}"></i>`).join('')}
+const SH=[{n:'Хонь',v:1,p:.35},{n:'Ямаа',v:2,p:.35},{n:'Тэмээ',v:3,p:.15},{n:'Морь',v:4,p:.15}];
+const pickSH=()=>{let r=Math.random();for(let k=0;k<4;k++){r-=SH[k].p;if(r<0)return k}return 1};
+const BROAD='M7 15C9 6 19 3.5 26.5 6.5 31 4.5 36.5 3.6 41.5 5.6 50.5 6 57 12.5 55.6 21.5 56.6 29 54 36.8 46.8 40.6 40.6 44.5 32.6 42.6 28 40.4 21.6 44.6 12.6 43.4 8.6 37.4 3.6 32 4 22.4 7 15Z';
+const NARROW='M19 7.5C23 3.5 37 3.5 41 7.5 45.6 12.4 45.2 19.6 43 24 45.4 28.6 45.6 35.8 41 40.5 37 44.6 23 44.6 19 40.5 14.4 35.8 14.6 28.6 17 24 14.8 19.6 14.4 12.4 19 7.5Z';
+const boneSVG=(o,inner)=>`<path d="${o}" fill="url(#gBone)" stroke="#86653a" stroke-width=".9"/>${inner}<path d="${o}" fill="#000" filter="url(#fGrain)" opacity=".55"/><path d="${o}" fill="none" stroke="#fff6e2" stroke-width=".8" opacity=".5" transform="translate(-.4 -.5)"/>`;
+const SIDES=[
+ boneSVG(BROAD,'<ellipse cx="29" cy="21" rx="20" ry="13" fill="url(#gHump)"/><ellipse cx="24" cy="15" rx="11" ry="4.5" fill="url(#gShine)" transform="rotate(-8 24 15)"/><path d="M27 7.5c2.5 8 2.2 21-1.2 32" fill="none" stroke="#a88553" stroke-width="1" opacity=".45"/>'),
+ boneSVG(BROAD,'<path d="M12 23c6-9 15 5 23-1 4-3 8-6 13-3-1 9-12 15-21 15-7 0-13-4-15-11z" fill="url(#gHollow)"/><path d="M12 22.5c6-9 15 5 23-1 4-3 8-6 13-3" fill="none" stroke="#fff4dc" stroke-width="1.5" opacity=".85"/><path d="M14 29c6 4 14 5 22 1" fill="none" stroke="#7d5c32" stroke-width="1" opacity=".5"/><ellipse cx="22" cy="12" rx="9" ry="3" fill="url(#gShine)" opacity=".7"/>'),
+ boneSVG(NARROW,'<ellipse cx="30" cy="15" rx="10.5" ry="8" fill="url(#gHump)"/><ellipse cx="30" cy="33" rx="10.5" ry="8" fill="url(#gHump)"/><path d="M20 24.2c5 1.6 15 1.6 20 0" fill="none" stroke="#7d5c32" stroke-width="1.4" opacity=".7"/><ellipse cx="27" cy="11.5" rx="5" ry="2.2" fill="url(#gShine)"/><ellipse cx="27" cy="29.5" rx="5" ry="2.2" fill="url(#gShine)"/>'),
+ boneSVG(NARROW,'<path d="M30 6c4 5 5 30 0 37-5-7-4-32 0-37z" fill="url(#gHump)"/><ellipse cx="28.6" cy="20" rx="2.6" ry="10" fill="url(#gShine)"/><ellipse cx="30" cy="10.5" rx="3.4" ry="2" fill="#94703f" opacity=".75"/><path d="M21 14c-1.6 6-1.6 14 0 20M39 14c1.6 6 1.6 14 0 20" fill="none" stroke="#a88553" stroke-width="1" opacity=".5"/>')];
+function drawSH(arr,rolling){$('dice').innerHTML=arr.map(k=>`<div class="sg${k===3?' m':''}${rolling?' roll':''}"><svg viewBox="0 0 60 48" aria-hidden="true">${SIDES[k]}</svg><span>${SH[k].n}</span></div>`).join('')}
+drawSH([3,0,1,2]);
+
+/* ---------- rules (pure, on state G) ---------- */
+const grp=g=>SQ.map((q,i)=>q.g===g?i:-1).filter(i=>i>=0);
+const ownsAll=(G,pi,g)=>grp(g).every(i=>G.own[i]&&G.own[i].o===pi);
+const cnt=(G,pi,t)=>SQ.filter((q,i)=>q.t===t&&G.own[i]&&G.own[i].o===pi).length;
+const alive=G=>G.P.map((p,k)=>p.out?-1:k).filter(k=>k>=0);
+function rent(G,i){const q=SQ[i],o=G.own[i];
+  if(q.t==='rail')return 25*2**(cnt(G,o.o,'rail')-1);
+  if(q.t==='util')return G.last*(cnt(G,o.o,'util')===2?10:4);
+  return o.h?R[i][o.h]:R[i][0]*(ownsAll(G,o.o,q.g)?2:1)}
+function canBuild(G,i,pi){const q=SQ[i],o=G.own[i];if(!o||o.o!==pi||q.t!=='prop'||!ownsAll(G,pi,q.g)||o.h>=5||G.P[pi].money<hc(i))return false;const g=grp(q.g);return g.every(j=>!G.own[j].m)&&o.h<=Math.min(...g.map(j=>G.own[j].h))}
+function canSell(G,i,pi){const o=G.own[i];return !!o&&o.o===pi&&o.h>0&&o.h>=Math.max(...grp(SQ[i].g).map(j=>G.own[j].h))}
+function canMort(G,i,pi){const o=G.own[i],q=SQ[i];return !!o&&o.o===pi&&!o.m&&(q.t!=='prop'||grp(q.g).every(j=>!G.own[j]||!G.own[j].h))}
+const unmCost=i=>Math.ceil(SQ[i].p*.55);
+function canUnm(G,i,pi){const o=G.own[i];return !!o&&o.o===pi&&!!o.m&&G.P[pi].money>=unmCost(i)}
+const tradable=(G,i,pi)=>{const o=G.own[i],q=SQ[i];return !!o&&o.o===pi&&(q.t!=='prop'||grp(q.g).every(j=>!G.own[j]||!G.own[j].h))};
+const N=(G,pi)=>esc(G.P[pi].name);
+function log(G,t){G.log.unshift(t);if(G.log.length>45)G.log.length=45}
+
+function manage(G,i,k){const o=G.own[i],p=G.P[o.o],q=SQ[i],n=N(G,o.o);
+  if(k==='b'&&canBuild(G,i,o.o)){o.h++;p.money-=hc(i);log(G,`${n}: ${q.n} — ${o.h===5?'зочид буудал':'байшин'} барилаа`);return true}
+  if(k==='s'&&canSell(G,i,o.o)){o.h--;p.money+=hc(i)/2;log(G,`${n}: ${q.n} — байшин зарлаа (+${M(hc(i)/2)})`);return true}
+  if(k==='m'&&canMort(G,i,o.o)){o.m=1;p.money+=q.p/2;log(G,`${n}: ${q.n} — барьцаалав (+${M(q.p/2)})`);return true}
+  if(k==='u'&&canUnm(G,i,o.o)){o.m=0;p.money-=unmCost(i);log(G,`${n}: ${q.n} — барьцаа чөлөөлөв`);return true}
+  return false}
+function credit(G,to,amt){if(amt<=0)return;if(to==='pot')G.pot+=amt;else if(to==='each'){const o=alive(G).filter(k=>k!==G.cur);o.forEach(k=>G.P[k].money+=Math.floor(amt/o.length))}else if(typeof to==='number'&&G.P[to])G.P[to].money+=amt}
+function autoLiq(G,pi){const p=G.P[pi];for(let g=0;p.money<0&&g<200;g++){let best=-1;SQ.forEach((q,i)=>{if(canSell(G,i,pi)&&(best<0||G.own[i].h>G.own[best].h))best=i});
+  if(best>=0){manage(G,best,'s');continue}const m=SQ.findIndex((q,i)=>canMort(G,i,pi));if(m>=0){manage(G,m,'m');continue}break}}
+function pay(G,pi,amt,to){const p=G.P[pi];if(p.out||amt<=0)return;p.money-=amt;
+  if(p.money>=0){credit(G,to,amt);return}
+  if(!p.bot&&pi===G.cur&&!G.debt){G.debt={pi,to,amt};return}
+  autoLiq(G,pi);if(p.money>=0){credit(G,to,amt);return}
+  const paid=Math.max(0,amt+p.money);bankrupt(G,pi,to);credit(G,to,paid)}
+function bankrupt(G,pi,to){const p=G.P[pi];log(G,`${N(G,pi)} дампуурлаа!`);
+  for(const i in G.own){const o=G.own[i];if(o.o===pi){if(typeof to==='number'&&!G.P[to].out){o.o=to;o.h=0}else delete G.own[i]}}
+  p.money=0;p.out=true;p.jail=-1;if(G.trade&&(G.trade.from===pi||G.trade.to===pi))G.trade=null;
+  const a=alive(G);if(a.length===1){G.over=true;G.winner=a[0];log(G,`${N(G,a[0])} ялалаа!`)}}
+function moveTo(G,pi,to){const p=G.P[pi],st=(to-p.pos+40)%40;if(st&&p.pos+st>=40){p.money+=200;log(G,`${N(G,pi)} Эхлэлийг давж 200₮ авлаа`)}p.pos=to}
+function sendJail(G,pi){const p=G.P[pi];p.pos=10;p.jail=0;G.dbl=0;G.again=false;log(G,`${N(G,pi)} шоронд орлоо`)}
+const goLand=to=>(G,pi)=>{moveTo(G,pi,to);land(G,pi)};
+const CH=[['Эхлэл рүү очиж 200₮ ав.',goLand(0)],['Сүхбаатарын талбай руу оч.',goLand(39)],['Хархорин руу аялалд гар.',goLand(19)],['Хөвсгөл нуур руу амрахаар яв.',goLand(9)],
+ ['Ойрын төмөр зам, нисэх буудал руу оч.',(G,pi)=>{const r=[5,15,25,35].find(x=>x>G.P[pi].pos)??5;goLand(r)(G,pi)}],
+ ['3 нүд ухар.',(G,pi)=>{G.P[pi].pos=(G.P[pi].pos+37)%40;land(G,pi)}],['Шоронд яв.',sendJail],
+ ['Банкнаас ногдол ашиг 50₮ авлаа.',(G,pi)=>{G.P[pi].money+=50}],['Хурд хэтрүүлж 15₮ торгуулав.',(G,pi)=>pay(G,pi,15,'pot')],
+ ['Шоронгоос гарах хуудас. Хадгалж болно.',(G,pi)=>{G.P[pi].jc++}],['Аймгийн засаг дарга болов. Тоглогч бүрт 50₮ төл.',(G,pi)=>pay(G,pi,50*(alive(G).length-1),'each')],
+ ['Барилгын зээлийн хугацаа дуусч 150₮ авлаа.',(G,pi)=>{G.P[pi].money+=150}],
+ ['Байшингаа засварла: байшин бүрт 25₮, зочид буудал бүрт 100₮.',(G,pi)=>{let t=0;for(const i in G.own){const o=G.own[i];if(o.o===pi)t+=o.h===5?100:o.h*25}pay(G,pi,t,'pot')}]];
+const CS=[['Наадамд бөхөөр түрүүлж 100₮ шагнал авлаа.',(G,pi)=>{G.P[pi].money+=100}],['Цагаан сар! Тоглогч бүрээс 10₮ ерөөлийн бэлэг авна.',(G,pi)=>{alive(G).filter(k=>k!==pi).forEach(k=>pay(G,k,10,pi))}],
+ ['Ноолуураа зарж 100₮ орлого оллоо.',(G,pi)=>{G.P[pi].money+=100}],['Зуд болж малын тэжээлд 100₮ төл.',(G,pi)=>pay(G,pi,100,'pot')],['Эмнэлгийн төлбөр 50₮.',(G,pi)=>pay(G,pi,50,'pot')],
+ ['Эхлэл рүү очиж 200₮ ав.',goLand(0)],['Шоронд яв.',sendJail],['Татварын буцаалт 20₮.',(G,pi)=>{G.P[pi].money+=20}],['Хүүхдийн сургалтын төлбөр 50₮.',(G,pi)=>pay(G,pi,50,'pot')],
+ ['Хуримын бэлэг 25₮.',(G,pi)=>pay(G,pi,25,'pot')],['Шоронгоос гарах хуудас. Хадгалж болно.',(G,pi)=>{G.P[pi].jc++}],['Улсын аварга малчин болж 200₮ авлаа.',(G,pi)=>{G.P[pi].money+=200}],['Хонины ноос зарж 45₮.',(G,pi)=>{G.P[pi].money+=45}]];
+function shuffled(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function drawCard(G,pi,t){const ch=t==='chance',deck=ch?G.dc:G.ds,src=ch?CH:CS;if(!deck.length)deck.push(...shuffled(src.length));
+  const c=src[deck.shift()],k=ch?'Аз':'Хишиг';G.note={k,txt:c[0],pi};log(G,`${N(G,pi)} — ${k}: ${c[0]}`);c[1](G,pi)}
+function completes(G,pi,i){const g=SQ[i].g;return !!g&&grp(g).every(j=>j===i||(G.own[j]&&G.own[j].o===pi))}
+function land(G,pi){const p=G.P[pi],i=p.pos,q=SQ[i];if(p.out)return;
+  if(q.p){const o=G.own[i];
+    if(!o){if(p.bot){if(p.money-q.p>=120||completes(G,pi,i)&&p.money>=q.p)buy(G,pi,i);else{log(G,`${N(G,pi)}: ${q.n} авсангүй`);startAuc(G,i)}}
+      else if(p.money>=q.p)G.buy=i;else{log(G,`${N(G,pi)}: ${q.n} авах мөнгө хүрсэнгүй`);startAuc(G,i)}}
+    else if(o.o!==pi&&!o.m&&!G.P[o.o].out){const r=rent(G,i);log(G,`${N(G,pi)} → ${N(G,o.o)}: ${q.n} түрээс ${M(r)}`);pay(G,pi,r,o.o)}}
+  else if(q.t==='tax'){log(G,`${N(G,pi)}: ${q.n} ${M(q.amt)}`);pay(G,pi,q.amt,'pot')}
+  else if(q.t==='chance'||q.t==='chest')drawCard(G,pi,q.t);
+  else if(q.t==='gojail')sendJail(G,pi);
+  else if(q.t==='park'&&G.pot>0){log(G,`${N(G,pi)} Амралтын сангаас ${M(G.pot)} авлаа!`);p.money+=G.pot;G.pot=0}}
+function buy(G,pi,i){G.P[pi].money-=SQ[i].p;G.own[i]={o:pi,h:0,m:0};log(G,`${N(G,pi)}: ${SQ[i].n} худалдаж авлаа (${M(SQ[i].p)})`)}
+function startAuc(G,i){const a=alive(G),s=a.indexOf(G.cur);const order=[...a.slice(s+1),...a.slice(0,s+1)];
+  G.auc={i,bid:0,by:-1,order,k:order.length-1,passed:[]};log(G,`Дуудлага худалдаа: ${SQ[i].n}`);nextBidder(G)}
+function nextBidder(G){const A=G.auc,rem=A.order.filter(x=>!A.passed.includes(x)&&!G.P[x].out);
+  if(!rem.length||(rem.length===1&&rem[0]===A.by)){
+    if(A.by>=0&&!G.P[A.by].out&&G.P[A.by].money>=A.bid){G.P[A.by].money-=A.bid;G.own[A.i]={o:A.by,h:0,m:0};log(G,`${N(G,A.by)} дуудлага худалдаагаар ${SQ[A.i].n}-г ${M(A.bid)}-р авлаа`)}
+    else log(G,`${SQ[A.i].n} зарагдсангүй`);G.auc=null;return}
+  let k=A.k;for(let n=0;n<A.order.length;n++){k=(k+1)%A.order.length;const x=A.order[k];if(rem.includes(x)&&x!==A.by){A.k=k;return}}
+  G.auc=null}
+const bidder=G=>G.auc?G.auc.order[G.auc.k]:-1;
+function nextTurn(G){G.note=null;if(G.over)return;let c=G.cur;do c=(c+1)%G.P.length;while(G.P[c].out);G.cur=c;G.dbl=0;G.again=false;G.rolled=false;log(G,`— Ээлж: ${N(G,c)} —`)}
+function after(G){if(G.over){G.phase='over';return}
+  if(G.P[G.cur].out){nextTurn(G)}
+  G.phase=G.debt?'debt':G.buy!=null?'buy':G.auc?'auction':(!G.rolled||G.again)?'roll':'end'}
+function doRoll(G,pi){const p=G.P[pi],sh=[0,1,2,3].map(pickSH),d=sh.reduce((t,k)=>t+SH[k].v,0),dbl=sh.filter(k=>k===3).length>=2;
+  G.dice=sh;G.rollId=(G.rollId||0)+1;G.last=d;G.rolled=true;G.again=false;G.note=null;
+  log(G,`${N(G,pi)}: ${sh.map(k=>SH[k].n).join(', ')} = ${d}${dbl?' (хос морь!)':''}`);
+  if(p.jail>=0){if(dbl){p.jail=-1;log(G,`${N(G,pi)} хос морь буулгаж шоронгоос гарлаа`);moveTo(G,pi,(p.pos+d)%40);land(G,pi)}
+    else{p.jail++;if(p.jail>=3){p.jail=-1;log(G,`${N(G,pi)} 50₮ төлж шоронгоос гарлаа`);pay(G,pi,50,'pot');if(!p.out){moveTo(G,pi,(p.pos+d)%40);land(G,pi)}}else log(G,`${N(G,pi)} шоронд үлдлээ`)}}
+  else if(dbl&&++G.dbl===3){log(G,`${N(G,pi)} 3 удаа дараалан хос морь буулгав`);sendJail(G,pi)}
+  else{moveTo(G,pi,(p.pos+d)%40);land(G,pi);if(dbl&&p.jail<0&&!p.out)G.again=true}}
+
+/* ---------- bots ---------- */
+function botManage(G,pi){const p=G.P[pi];
+  SQ.forEach((q,i)=>{if(canUnm(G,i,pi)&&p.money-unmCost(i)>400)manage(G,i,'u')});
+  for(let g=0;g<30;g++){const c=SQ.map((q,i)=>i).filter(i=>canBuild(G,i,pi)&&p.money-hc(i)>=250);if(!c.length)break;c.sort((a,b)=>G.own[a].h-G.own[b].h);manage(G,c[0],'b')}}
+function val(G,list){return list.reduce((s,i)=>s+(G.own[i]&&G.own[i].m?SQ[i].p/2:SQ[i].p),0)}
+function botTrade(G){const T=G.trade,b=T.to;const gain=val(G,T.gp)+T.gm,lose=val(G,T.tp)+T.tm;
+  const givesSet=T.tp.some(i=>{const g=SQ[i].g;return g&&grp(g).every(j=>(G.own[j]&&G.own[j].o===T.from)||T.tp.includes(j))});
+  const getsSet=T.gp.some(i=>completes(G,b,i));
+  let ok=gain-lose>(givesSet?lose*.6:lose*.1)+10||getsSet&&gain>=lose*.8;if(G.P[b].money<T.tm)ok=false;return ok}
+function botStep(G,pi){const p=G.P[pi];
+  if(G.trade&&G.trade.to===pi){if(botTrade(G))execTrade(G);else{log(G,`${N(G,pi)} солилцоог татгалзлаа`);G.trade=null}return}
+  if(G.phase==='auction'&&bidder(G)===pi){const A=G.auc,q=SQ[A.i];let max=q.p*(completes(G,pi,A.i)?1.6:1.05);max=Math.min(max,p.money-60);
+    const inc=A.bid<q.p*.5?Math.max(10,Math.round(q.p*.1/10)*10):10;
+    if(A.bid+inc<=max){A.bid+=inc;A.by=pi;log(G,`${N(G,pi)} ${M(A.bid)} санал болгов`)}else A.passed.push(pi);nextBidder(G);return}
+  if(G.cur!==pi)return;
+  if(G.phase==='roll'){botManage(G,pi);
+    if(p.jail>=0){if(p.jc){p.jc--;p.jail=-1;log(G,`${N(G,pi)} хуудас ашиглаж гарлаа`)}else if(p.money>350){p.money-=50;G.pot+=50;p.jail=-1;log(G,`${N(G,pi)} 50₮ төлж гарлаа`)}}
+    doRoll(G,pi)}
+  else if(G.phase==='end')nextTurn(G)}
+
+/* ---------- trade ---------- */
+function execTrade(G){const T=G.trade,a=G.P[T.from],b=G.P[T.to];
+  if(!T.gp.every(i=>tradable(G,i,T.from))||!T.tp.every(i=>tradable(G,i,T.to))||a.money<T.gm||b.money<T.tm){log(G,'Солилцоо хүчингүй боллоо');G.trade=null;return}
+  T.gp.forEach(i=>G.own[i].o=T.to);T.tp.forEach(i=>G.own[i].o=T.from);a.money+=T.tm-T.gm;b.money+=T.gm-T.tm;
+  log(G,`Солилцоо: ${N(G,T.from)} ⇄ ${N(G,T.to)} амжилттай`);G.trade=null}
+const tdesc=(G,list,m)=>[...list.map(i=>SQ[i].n),m?M(m):''].filter(Boolean).join(', ')||'юу ч үгүй';
+
+/* ---------- actions ---------- */
+function decider(G){if(!G||G.over||G.phase==='lobby')return -1;if(G.trade)return G.trade.to;if(G.phase==='auction')return bidder(G);return G.cur}
+function mayManage(G,pi){return !G.trade&&!G.over&&((G.cur===pi&&(G.phase==='roll'||G.phase==='end'))||(G.phase==='debt'&&G.debt&&G.debt.pi===pi))}
+function apply(G,a){const pi=a.pi,p=G.P[pi];if(!p||G.over)return false;
+  switch(a.t){
+  case 'bot':if(!p.bot)return false;botStep(G,pi);break;
+  case 'roll':if(G.cur!==pi||G.phase!=='roll'||G.trade)return false;doRoll(G,pi);break;
+  case 'jpay':if(G.cur!==pi||G.phase!=='roll'||p.jail<0||p.money<50)return false;p.money-=50;G.pot+=50;p.jail=-1;log(G,`${N(G,pi)} 50₮ төлж шоронгоос гарлаа`);break;
+  case 'jcard':if(G.cur!==pi||G.phase!=='roll'||p.jail<0||!p.jc)return false;p.jc--;p.jail=-1;log(G,`${N(G,pi)} хуудас ашиглаж гарлаа`);break;
+  case 'buy':if(G.cur!==pi||G.phase!=='buy'||p.money<SQ[G.buy].p)return false;buy(G,pi,G.buy);G.buy=null;break;
+  case 'decline':if(G.cur!==pi||G.phase!=='buy')return false;{const i=G.buy;G.buy=null;log(G,`${N(G,pi)}: ${SQ[i].n} авсангүй`);startAuc(G,i)}break;
+  case 'bid':if(G.phase!=='auction'||bidder(G)!==pi||G.trade)return false;{const v=G.auc.bid+a.v;if(v>p.money)return false;G.auc.bid=v;G.auc.by=pi;log(G,`${N(G,pi)} ${M(v)} санал болгов`);nextBidder(G)}break;
+  case 'pass':if(G.phase!=='auction'||bidder(G)!==pi||G.trade)return false;G.auc.passed.push(pi);nextBidder(G);break;
+  case 'end':if(G.cur!==pi||G.phase!=='end'||G.trade)return false;nextTurn(G);break;
+  case 'man':if(!mayManage(G,pi)||!G.own[a.i]||G.own[a.i].o!==pi||!manage(G,a.i,a.k))return false;break;
+  case 'payd':if(G.phase!=='debt'||G.debt.pi!==pi||p.money<0)return false;credit(G,G.debt.to,G.debt.amt);G.debt=null;break;
+  case 'auto':if(G.phase!=='debt'||G.debt.pi!==pi)return false;autoLiq(G,pi);break;
+  case 'bk':if(G.phase!=='debt'||G.debt.pi!==pi)return false;{const D=G.debt;const paid=Math.max(0,D.amt+p.money);G.debt=null;bankrupt(G,pi,D.to);credit(G,D.to,paid)}break;
+  case 'offer':{if(G.cur!==pi||!(G.phase==='roll'||G.phase==='end')||G.trade)return false;const T=a.T;
+    if(!G.P[T.to]||G.P[T.to].out||T.to===pi||!T.gp.every(i=>tradable(G,i,pi))||!T.tp.every(i=>tradable(G,i,T.to))||T.gm<0||T.tm<0||T.gm>p.money||T.tm>G.P[T.to].money)return false;
+    if(!T.gp.length&&!T.tp.length&&!T.gm&&!T.tm)return false;
+    G.trade={from:pi,to:T.to,gp:T.gp,tp:T.tp,gm:T.gm,tm:T.tm};log(G,`${N(G,pi)} → ${N(G,T.to)} солилцоо санал болгов`)}break;
+  case 'tacc':if(!G.trade||G.trade.to!==pi)return false;execTrade(G);break;
+  case 'tdec':if(!G.trade||(G.trade.to!==pi&&G.trade.from!==pi))return false;log(G,`Солилцоо цуцлагдлаа`);G.trade=null;break;
+  default:return false}
+  after(G);return true}
+
+/* ---------- control + commit ---------- */
+const ctrl=pi=>{if(!S||pi<0||!S.P[pi])return false;const p=S.P[pi];if(p.bot||p.out)return false;return mode==='local'||p.uid===O.me};
+const runsBots=()=>mode==='local'||(S&&S.host===O.me);
+function doAct(a){if(!S)return;const G=clone(S);if(apply(G,a)===false)return;G.rev=(S.rev||0)+1;S=G;render();push()}
+let writing=false,again=false;
+async function push(){if(mode==='local'){try{localStorage.setItem('mb_local',JSON.stringify(S))}catch(e){}return}
+  if(mode!=='online'||!O.ref)return;if(writing){again=true;return}writing=true;
+  do{again=false;try{await O.ref.set(clone(S))}catch(e){toast('Сервертэй холбогдож чадсангүй. Таны эрх хүрэлцэхгүй байж магадгүй.')}}while(again);writing=false}
+function toast(t){$('msg').textContent=t}
+
+/* ---------- render ---------- */
+let disp=[],lastRoll=null,botT=null,mv=[];
+function drawTokens(){if(!S||!S.P)return;SQ.forEach((q,i)=>{const tk=$('c'+i).querySelector('.tk');tk.classList.toggle('many',S.P.filter((p,k)=>!p.out&&disp[k]===i).length>3);tk.innerHTML=S.P.map((p,k)=>!p.out&&disp[k]===i?H(p.col,(k===S.cur?'now ':'')+(mv[k]?'run ':'')+(i<20?'fl':'')):'').join('')})}
+setInterval(()=>{if(!S||!S.P||S.phase==='lobby')return;let ch=false;S.P.forEach((p,k)=>{const was=!!mv[k];if(disp[k]===undefined||disp[k]===p.pos){mv[k]=false;if(was)ch=true;return}const d=(p.pos-disp[k]+40)%40;disp[k]=d>12?p.pos:(disp[k]+1)%40;mv[k]=disp[k]!==p.pos;ch=true});if(ch)drawTokens()},340);
+function btn(l,a,c,dis){return{l,a,c,dis}}
+function render(){
+  if(!S)return;if(S.phase==='lobby'){renderLobby();return}
+  $('lobby').hidden=true;$('setup').hidden=true;
+  if(disp.length!==S.P.length)disp=S.P.map(p=>p.pos);
+  SQ.forEach((q,i)=>{const c=$('c'+i),o=S.own[i];c.classList.toggle('own',!!o);c.classList.toggle('mort',!!(o&&o.m));if(o)c.style.setProperty('--oc',S.P[o.o].col);
+    c.querySelector('.hs').textContent=o&&o.h?(o.h===5?'★':'●'.repeat(o.h)):''});
+  drawTokens();
+  if(S.rollId!==lastRoll){const first=lastRoll===null;lastRoll=S.rollId;if(S.dice&&S.dice.length===4){if(first)drawSH(S.dice);else shake(S.dice)}}
+  $('pot').textContent=S.pot?`Амралтын сан: ${M(S.pot)}`:'';
+  const nt=$('note');if(S.note){nt.hidden=false;nt.innerHTML=`<b style="color:${S.note.k==='Аз'?'#c2187a':'#9a6a00'}">${S.note.k.toUpperCase()}</b>${esc(S.note.txt)}`}else nt.hidden=true;
+  $('players').innerHTML=S.P.map((p,k)=>`<div class="pl${k===S.cur?' cur':''}${p.out?' out':''}"><div class="h">${H(p.col,'fl')}${esc(p.name)}${mode==='online'&&p.uid===O.me?'<span class="you">та</span>':''} <span class="tag">${p.out?'дампуурсан':p.bot?'бот':''}${p.jail>=0?' · шоронд':''}${p.jc?' · хуудас '+p.jc:''}</span></div><div class="m">${M(p.money)}</div><div class="chips">${SQ.map((q,i)=>S.own[i]&&S.own[i].o===k?`<button class="chip${S.own[i].m?' m':''}" style="--g:${q.g?GR[q.g][0]:'#c9d3e6'}" aria-label="${q.n}" data-i="${i}"></button>`:'').join('')}</div></div>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>info(+b.dataset.i));
+  $('log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('');
+  const d=decider(S),me=ctrl(d),p=S.P[S.cur],nm=N(S,S.cur);let msg='',bs=[];
+  if(S.over)msg=`<b>${N(S,S.winner)}</b> ялалаа!`;
+  else if(S.trade){const T=S.trade;msg=`<span><b>${N(S,T.from)}</b> өгнө: ${tdesc(S,T.gp,T.gm)}<br><b>${N(S,T.to)}</b> өгнө: ${tdesc(S,T.tp,T.tm)}</span>`;
+    if(me)bs=[btn('Зөвшөөрөх',{t:'tacc',pi:d},'pr'),btn('Татгалзах',{t:'tdec',pi:d},'rd')];else if(ctrl(T.from))bs=[btn('Цуцлах',{t:'tdec',pi:T.from})]}
+  else if(S.phase==='roll'){msg=p.jail>=0?`${nm} шоронд байна (${p.jail+1}/3)`:`Ээлж: <b>${nm}</b>${S.again?' · дахин хаяна':''}`;
+    if(me){bs=[btn('Шагай хаях',{t:'roll',pi:d},'pr')];if(p.jail>=0){bs.push(btn('50₮ төлөх',{t:'jpay',pi:d},'',p.money<50));if(p.jc)bs.push(btn('Хуудас ашиглах',{t:'jcard',pi:d}))}bs.push({l:'Солилцох',f:()=>tradeUI(d)})}}
+  else if(S.phase==='buy'){const q=SQ[S.buy];msg=`${nm}: ${q.n} — ${M(q.p)}`;if(me)bs=[btn(`Авах ${M(q.p)}`,{t:'buy',pi:d},'pr'),btn('Дуудлагад оруулах',{t:'decline',pi:d}),{l:'Мэдээлэл',f:()=>info(S.buy)}]}
+  else if(S.phase==='auction'){const A=S.auc,q=SQ[A.i];msg=`<span>Дуудлага: <b>${q.n}</b> (${M(q.p)})<br>Үнэ: ${M(A.bid)}${A.by>=0?' · '+N(S,A.by):''} · Ээлж: ${N(S,d)}</span>`;
+    if(me){const m=S.P[d].money;bs=[10,50,100].map(v=>btn('+'+v,{t:'bid',pi:d,v},v===10?'pr':'',A.bid+v>m));bs.push(btn('Өнжих',{t:'pass',pi:d}))}}
+  else if(S.phase==='debt'){msg=`${nm}: өр төлөх мөнгө хүрэхгүй (${M(p.money)}). Газар дээрээ дарж зарах/барьцаалаарай.`;if(me)bs=[btn('Төлөх',{t:'payd',pi:d},'pr',p.money<0),btn('Автоматаар',{t:'auto',pi:d}),btn('Дампуурах',{t:'bk',pi:d},'rd')]}
+  else if(S.phase==='end'){msg=me?`${nm}: газар дээрээ дарж байшин барьж болно`:`Ээлж: <b>${nm}</b>`;if(me)bs=[btn('Ээлж дуусгах',{t:'end',pi:d},'pr'),{l:'Солилцох',f:()=>tradeUI(d)}]}
+  if(!me&&!S.over&&d>=0&&!S.P[d].bot&&mode==='online')msg+=`<br><span class="tag">${N(S,d)}-г хүлээж байна…</span>`;
+  $('msg').innerHTML=msg;$('acts').innerHTML='';
+  bs.forEach(o=>{const b=document.createElement('button');b.textContent=o.l;if(o.c)b.className=o.c;b.disabled=!!o.dis;b.onclick=o.f||(()=>doAct(o.a));$('acts').appendChild(b)});
+  if(S.over&&!$('modal').dataset.won){$('modal').dataset.won='1';win()}
+  if(!$('modal').hidden&&$('modal').dataset.i)info(+$('modal').dataset.i);
+  clearTimeout(botT);if(runsBots()&&d>=0&&S.P[d].bot){const r=S.rev;const rem=Math.max(0,...S.P.map((p,k)=>{const x=disp[k]===undefined?0:(p.pos-disp[k]+40)%40;return x>12?0:x}));botT=setTimeout(()=>{if(S&&S.rev===r)doAct({t:'bot',pi:d})},rem*340+(S.phase==='end'?600:1100))}}
+async function shake(v){for(let k=0;k<7;k++){drawSH([0,1,2,3].map(()=>rnd(4)),true);await new Promise(r=>setTimeout(r,90))}drawSH(v)}
+
+function info(i){const q=SQ[i],m=$('modal'),o=S&&S.own&&S.own[i];m.dataset.i=i;let h='';
+  if(q.p){const ow=o?S.P[o.o]:null;
+    h=`${q.g?'<div class="gb" style="--g:'+GR[q.g][0]+'"></div>':''}<h2>${q.n}</h2><div class="sub">${q.g?GR[q.g][1]+' · ':''}Үнэ ${M(q.p)} · Эзэн: ${ow?esc(ow.name):'байхгүй'}${o&&o.m?' (барьцаанд)':''}</div><table>`;
+    if(q.t==='prop'){const lv=['Газар','Бүтэн бүлэгтэй','1 байшин','2 байшин','3 байшин','4 байшин','Зочид буудал'],vals=[R[i][0],R[i][0]*2,...R[i].slice(1)];
+      const cur=o?(o.h?o.h+1:ownsAll(S,o.o,q.g)?1:0):-1;
+      h+=vals.map((v,k)=>`<tr class="${k===cur?'on':''}"><td>${lv[k]}</td><td>${M(v)}</td></tr>`).join('')+`<tr><td>Байшингийн үнэ</td><td>${M(hc(i))}</td></tr>`}
+    else if(q.t==='rail')h+=[1,2,3,4].map(k=>`<tr><td>${k} буудал эзэмшвэл</td><td>${M(25*2**(k-1))}</td></tr>`).join('');
+    else h+=`<tr><td>1 компани</td><td>шагай × 4</td></tr><tr><td>2 компани</td><td>шагай × 10</td></tr>`;
+    h+=`<tr><td>Барьцааны үнэ</td><td>${M(q.p/2)}</td></tr></table>`;
+    if(o&&ctrl(o.o)&&mayManage(S,o.o)){const pi=o.o;h+=`<div class="row">${q.t==='prop'?`<button data-k="b" ${canBuild(S,i,pi)?'':'disabled'}>Байшин барих ${M(hc(i))}</button><button data-k="s" ${canSell(S,i,pi)?'':'disabled'}>Байшин зарах +${M(hc(i)/2)}</button>`:''}${o.m?`<button data-k="u" ${canUnm(S,i,pi)?'':'disabled'}>Барьцаа чөлөөлөх ${M(unmCost(i))}</button>`:`<button data-k="m" ${canMort(S,i,pi)?'':'disabled'}>Барьцаалах +${M(q.p/2)}</button>`}</div>`}
+  } else h=`<h2>${q.n}</h2><div class="sub">${{start:'Энд буух эсвэл давахад 200₮ авна.',jail:'Шоронд байгаа эсвэл зүгээр зочилж байна.',park:'Татвар, торгуулийн сан энд хуримтлагдана. Буусан хүн бүгдийг авна.',gojail:'Шууд шоронд орно, Эхлэлийг давсанд тооцохгүй.',chest:'Хишгийн хуудас татна.',chance:'Азын хуудас татна.',tax:`${q.amt}₮ татвар — Амралтын санд орно.`}[q.t]}</div>`;
+  $('mc').innerHTML=h+`<div class="row"><button class="pr" id="mx">Хаах</button></div>`;
+  $('mx').onclick=closeModal;
+  $('mc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>doAct({t:'man',pi:o.o,i,k:b.dataset.k}));
+  m.hidden=false}
+function closeModal(){$('modal').hidden=true;$('modal').dataset.i=''}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+function win(){const p=S.P[S.winner];$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>Монголын хамгийн баян хүн боллоо — ${M(p.money)}</p><button class="pr" id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()}}
+
+function tradeUI(pi){const others=alive(S).filter(k=>k!==pi);if(!others.length)return;let to=others[0];
+  const draw=()=>{const mine=SQ.map((q,i)=>i).filter(i=>tradable(S,i,pi)),theirs=SQ.map((q,i)=>i).filter(i=>tradable(S,i,to));
+    const ck=(l,c)=>l.length?l.map(i=>`<label class="ck"><input type="checkbox" class="${c}" value="${i}"><i style="--g:${SQ[i].g?GR[SQ[i].g][0]:'#c9d3e6'}"></i>${SQ[i].n}${S.own[i].m?' (б)':''}</label>`).join(''):'<div class="tag">Газар алга</div>';
+    $('mc').innerHTML=`<h2>Солилцоо</h2><div class="sub">Хэнтэй солилцох вэ?</div><select id="tto">${others.map(k=>`<option value="${k}"${k===to?' selected':''}>${N(S,k)}</option>`).join('')}</select>
+    <div class="tcols"><div><h3>Та өгнө</h3>${ck(mine,'g1')}<input id="tgm" type="number" min="0" max="${S.P[pi].money}" placeholder="Мөнгө ₮" inputmode="numeric"></div>
+    <div><h3>${N(S,to)} өгнө</h3>${ck(theirs,'g2')}<input id="ttm" type="number" min="0" max="${S.P[to].money}" placeholder="Мөнгө ₮" inputmode="numeric"></div></div>
+    <div class="sub" style="margin-top:8px">Байшинтай бүлгийн газрыг солилцох боломжгүй.</div><div class="err" id="terr"></div>
+    <div class="row"><button class="pr" id="tsend">Санал илгээх</button><button id="tx">Болих</button></div>`;
+    $('tto').onchange=e=>{to=+e.target.value;draw()};$('tx').onclick=closeModal;
+    $('tsend').onclick=()=>{const v=c=>[...$('mc').querySelectorAll('.'+c+':checked')].map(e=>+e.value);
+      const T={to,gp:v('g1'),tp:v('g2'),gm:Math.max(0,Math.floor(+$('tgm').value||0)),tm:Math.max(0,Math.floor(+$('ttm').value||0))};
+      if(T.gm>S.P[pi].money||T.tm>S.P[to].money){$('terr').textContent='Мөнгө хүрэхгүй байна';return}
+      if(!T.gp.length&&!T.tp.length&&!T.gm&&!T.tm){$('terr').textContent='Юу солилцохоо сонгоно уу';return}
+      closeModal();doAct({t:'offer',pi,T})}};
+  $('modal').dataset.i='';draw();$('modal').hidden=false}
+
+/* ---------- local setup ---------- */
+let rows=[{n:'Би',b:false},{n:'Бот Тэмүүжин',b:true},{n:'Бот Сарнай',b:true}];
+const BN=['Бот Болд','Бот Номин','Бот Ганзориг','Бот Солонго','Бот Мөнх'];
+function drawRows(){$('prows').innerHTML=rows.map((r,k)=>`<div class="prow">${H(COLS[k],'fl')}<input data-k="${k}" value="${esc(r.n)}" maxlength="16" aria-label="Нэр"><select data-k="${k}" aria-label="Төрөл"><option value="0"${r.b?'':' selected'}>Хүн</option><option value="1"${r.b?' selected':''}>Бот</option></select></div>`).join('');
+  $('prows').querySelectorAll('input').forEach(e=>e.oninput=()=>rows[e.dataset.k].n=e.value);
+  $('prows').querySelectorAll('select').forEach(e=>e.onchange=()=>rows[e.dataset.k].b=e.value==='1');
+  $('addp').disabled=rows.length>=6;$('remp').disabled=rows.length<=2}
+$('addp').onclick=()=>{rows.push({n:BN[rows.length-1]||'Бот',b:true});drawRows()};
+$('remp').onclick=()=>{rows.pop();drawRows()};
+function newState(list,extra){const G={P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};
+  log(G,'Тоглоом эхэллээ. Хүн бүр 1,500₮-тэй.');log(G,`— Ээлж: ${N(G,0)} —`);return G}
+function reset(){disp=[];lastRoll=null;closeModal();delete $('modal').dataset.won}
+$('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})));$('room').hidden=true;render();push()};
+$('resume').onclick=()=>{try{const g=JSON.parse(localStorage.getItem('mb_local'));if(g&&g.P){leaveOnline();mode='local';reset();S=g;$('room').hidden=true;render()}}catch(e){}};
+function openSetup(){drawRows();let has=false;try{const g=JSON.parse(localStorage.getItem('mb_local')||'null');has=!!(g&&g.P&&!g.over)}catch(e){}$('resume').hidden=!has;$('setup').hidden=false}
+$('newg').onclick=openSetup;
+$('tL').onclick=()=>{$('tL').classList.add('on');$('tO').classList.remove('on');$('secL').hidden=false;$('secO').hidden=true};
+$('tO').onclick=()=>{$('tO').classList.add('on');$('tL').classList.remove('on');$('secO').hidden=false;$('secL').hidden=true;if(!O.db)$('oerr').textContent='Онлайн холболт бэлдэж байна…'};
+
+/* ---------- online ---------- */
+/* Claude-аас гадна, Firebase тохиргоогүй үед: нийтийн MQTT серверээр өрөөний төлөвийг дамжуулна (retain=сүүлийн төлөв хадгалагдана) */
+async function mqttDB(){
+  await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+  let cl=null;
+  for(const url of BROKERS){const c=mqtt.connect(url,{clientId:'mb_'+Math.random().toString(36).slice(2,12),reconnectPeriod:2000,connectTimeout:7000,clean:true});
+    const ok=await new Promise(r=>{const t=setTimeout(()=>r(false),8000);c.once('connect',()=>{clearTimeout(t);r(true)})});
+    if(ok){cl=c;break}c.end(true)}
+  if(!cl)return null;
+  const T=p=>'mongolbayan/v1/'+p,cache={},L={},subd={};
+  const snap=d=>({exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
+  const sub=t=>{if(!subd[t]){subd[t]=1;cl.subscribe(t,{qos:1})}};
+  cl.on('connect',()=>{for(const t in subd)cl.subscribe(t,{qos:1})});
+  cl.on('message',(t,buf)=>{let d=null;try{const x=buf.toString();d=x?JSON.parse(x):null}catch(e){return}if(!d||typeof d!=='object')return;cache[t]=d;(L[t]||[]).slice().forEach(f=>f(snap(d)))});
+  return{doc:p=>{const t=T(p);return{
+    get:()=>new Promise(res=>{if(cache[t])return res(snap(cache[t]));let done=false;const f=s=>{if(done)return;done=true;L[t]=L[t].filter(x=>x!==f);res(s)};(L[t]=L[t]||[]).push(f);sub(t);setTimeout(()=>f(snap(cache[t]||null)),2500)}),
+    set:d=>new Promise((ok,no)=>{cache[t]=d;cl.publish(t,JSON.stringify(d),{qos:1,retain:true},e=>e?no(e):ok())}),
+    onSnapshot:(next,err)=>{(L[t]=L[t]||[]).push(next);sub(t);if(cache[t])setTimeout(()=>next(snap(cache[t])),0);return()=>{L[t]=(L[t]||[]).filter(x=>x!==next)}}}}}}
+const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+function leaveOnline(){if(O.unsub)O.unsub();O.unsub=null;O.ref=null;O.code=null;try{localStorage.removeItem('mb_room')}catch(e){}if(mode==='online'){mode=null}$('room').hidden=true;$('lobby').hidden=true}
+function subscribe(code){if(O.unsub)O.unsub();O.code=code;O.ref=O.db.doc('games/'+code);mode='online';reset();S=null;
+  try{localStorage.setItem('mb_room',code)}catch(e){}
+  $('room').hidden=false;$('room').textContent='Өрөө '+code;
+  const t=setTimeout(()=>toast('Өрөөтэй холбогдож чадахгүй байна…'),10000);
+  O.unsub=O.ref.onSnapshot(snap=>{clearTimeout(t);if(!snap.exists){if(!snap.metadata.fromCache){toast('Өрөө олдсонгүй');}return}
+    const d=clone(snap.data());if(!d||!Array.isArray(d.P))return;if(!S||(d.rev||0)>(S.rev||0)||d.phase==='lobby'){S=d;try{render()}catch(e){console.error(e)}}},
+    e=>{clearTimeout(t);toast('Холболт тасарлаа. Хуудсаа дахин нээнэ үү.')})}
+function oerr(t){$('oerr').textContent=t}
+$('create').onclick=async()=>{if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
+  const name=$('oname').value.trim()||'Тоглогч';let code='';
+  for(let t=0;t<5;t++){code=[0,0,0,0].map(()=>CODEC[rnd(CODEC.length)]).join('');try{const s=await O.db.doc('games/'+code).get();if(!s.exists)break}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}}
+  const L={phase:'lobby',host:O.me,P:[{name,uid:O.me,bot:false}],rev:1,created:Date.now()};
+  try{await O.db.doc('games/'+code).set(L)}catch(e){return oerr('Өрөө үүсгэж чадсангүй. Интернэт эсвэл эрхээ шалгана уу.')}
+  S=null;subscribe(code);S=L;render()};
+$('join').onclick=async()=>{if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
+  const code=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return oerr('4 үсэгтэй код оруулна уу');
+  let s;try{s=await O.db.doc('games/'+code).get()}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}
+  if(!s.exists)return oerr('Ийм өрөө олдсонгүй');const d=clone(s.data());
+  if(!d.P.some(p=>p.uid===O.me)){
+    if(d.phase!=='lobby'){oerr('Тоглоом аль хэдийн эхэлсэн — үзэгчээр нэгдлээ');}
+    else if(d.P.length>=6)return oerr('Өрөө дүүрсэн байна');
+    else{d.P.push({name:$('oname').value.trim()||'Тоглогч',uid:O.me,bot:false});d.rev=(d.rev||0)+1;try{await O.db.doc('games/'+code).set(d)}catch(e){return oerr('Нэгдэж чадсангүй. Интернэт эсвэл эрхээ шалгана уу.')}}}
+  subscribe(code)};
+function renderLobby(){$('setup').hidden=true;$('lobby').hidden=false;const host=S.host===O.me;
+  $('lcode').textContent=O.code||'';
+  $('lplayers').innerHTML=S.P.map((p,k)=>`<div class="lp">${H(COLS[k],'fl')}${esc(p.name)}${p.bot?' <span class="tag">бот</span>':''}${p.uid===O.me?' <span class="you">та</span>':''}${p.uid&&p.uid===S.host?' <span class="tag">· эзэн</span>':''}</div>`).join('');
+  $('lhost').hidden=!host;$('lbot').disabled=S.P.length>=6;$('lrem').disabled=S.P.length<=1||!S.P[S.P.length-1].bot;$('lstart').disabled=S.P.length<2;
+  $('lwait').textContent=host?'2–6 тоглогч бүрдвэл эхлүүлнэ үү.':'Өрөөний эзэн тоглоомыг эхлүүлэхийг хүлээж байна…'}
+function lobbyEdit(f){if(!S||S.phase!=='lobby')return;const d=clone(S);f(d);d.rev=(S.rev||0)+1;S=d;render();push()}
+$('lbot').onclick=()=>lobbyEdit(d=>{if(d.P.length<6)d.P.push({name:BN[d.P.length-1]||'Бот',bot:true,uid:null})});
+$('lrem').onclick=()=>lobbyEdit(d=>{if(d.P.length>1&&d.P[d.P.length-1].bot)d.P.pop()});
+$('lstart').onclick=()=>{if(!S||S.phase!=='lobby'||S.host!==O.me)return;const G=newState(S.P,{host:O.me,rev:(S.rev||0)+1});S=G;render();push()};
+$('lleave').onclick=()=>{leaveOnline();S=null;openSetup()};
+
+drawRows();openSetup();
+(async()=>{try{
+  const [db,user]=window.claude?.use?await Promise.all([window.claude.use('db'),window.claude.use('user')]):[null,null];
+  O.db=db||null;
+  const C=window.FIREBASE_CONFIG;
+  if(!O.db&&C&&C.apiKey&&C.projectId){try{
+    const load=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+    await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+    firebase.initializeApp(C);const fs=firebase.firestore();O.db={doc:p=>fs.doc(p)};
+  }catch(e){O.db=null}}
+  if(!O.db){try{O.db=await mqttDB()}catch(e){O.db=null}}let id=null;try{id=user?await user.id():null}catch(e){}
+  if(!id){try{id=localStorage.getItem('mb_uid');if(!id){id='u'+Math.random().toString(36).slice(2,12);localStorage.setItem('mb_uid',id)}}catch(e){id='u'+Math.random().toString(36).slice(2,12)}}
+  O.me=id;if(O.db)$('tO').hidden=false;if(O.db&&$('oerr').textContent.startsWith('Онлайн холболт'))oerr('');
+  let code=null;try{code=localStorage.getItem('mb_room')}catch(e){}
+  if(O.db&&code&&/^[A-Z]{4}$/.test(code)){$('setup').hidden=true;subscribe(code)}
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
