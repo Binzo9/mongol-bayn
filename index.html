@@ -102,6 +102,17 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .ck{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 0}.ck input{width:20px;min-height:20px;flex:none}
 .ck i{width:10px;height:10px;border-radius:2px;background:var(--g);flex:none}
 .you{font-size:11px;background:var(--gold);color:#1a1200;border-radius:6px;padding:1px 5px;margin-left:2px}
+
+.gi{width:1.15em;height:.95em;display:block;flex:none;filter:drop-shadow(0 1px 1px #000)}
+.hs{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:0;letter-spacing:0}
+.arch{position:relative;width:min(230px,92%);height:24px;border-radius:12px;border:2px solid #fff;background:linear-gradient(90deg,#28406b 0 20%,#3d6cf0 20% 35%,#d7262e 35% 45%,#f2b632 45% 55%,#d7262e 55% 65%,#3d6cf0 65% 80%,#28406b 80%)}
+.arch i{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #000}
+.reacts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.reacts[hidden]{display:none}
+.reacts button{font-size:20px;min-height:42px;padding:0 12px;background:#10305e}
+.rx{position:fixed;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:20;pointer-events:none}
+.rx div{background:#10305ef0;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font-weight:700;animation:pop 2.6s forwards;white-space:nowrap}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+.rank{text-align:left;margin:0 0 14px;font-size:15px}.rank div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffffff14}
 </style>
 </head>
 <body>
@@ -124,6 +135,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
       <div class="pot" id="pot"></div>
     </div>
   </div>
+  <div class="reacts" id="reacts" hidden><button data-e="😂">😂</button><button data-e="👏">👏</button><button data-e="😱">😱</button><button data-e="😡">😡</button><button data-e="🐎">🐎</button><button data-e="Хөөе!" style="font-size:15px">Хөөе!</button></div>
   <div id="players"></div>
   <div id="log"></div>
   <details><summary>Тоглох дүрэм</summary>
@@ -133,12 +145,14 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
   </details>
 </div>
 
+<div class="rx" id="rx" aria-live="polite"></div>
 <div class="ov" id="setup"><div class="card">
   <h2>Монгол Баян</h2>
   <div class="tabs"><button id="tL" class="on">Энэ утсан дээр</button><button id="tO" hidden>Онлайн өрөө</button></div>
   <div class="sec" id="secL">
     <div class="sub">2–6 тоглогч. Нэг утсаар ээлжилж эсвэл ботуудтай тоглоорой.</div>
     <div id="prows"></div>
+    <label class="sub" for="glen" style="display:block;margin-top:10px">Тоглоомын урт</label><select id="glen"><option value="0">Бүтэн — дампуурах хүртэл</option><option value="25">25 тойрог (~40 мин)</option><option value="15">15 тойрог (~25 мин)</option><option value="8">8 тойрог (~15 мин)</option></select>
     <div class="row"><button id="addp">+ Тоглогч</button><button id="remp">− Тоглогч</button></div>
     <div class="row"><button class="pr" id="start">Тоглоом эхлэх</button></div>
     <div class="row"><button id="resume" hidden>Өмнөх тоглоомоо үргэлжлүүлэх</button></div>
@@ -158,6 +172,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
   <div class="row"><button class="pr" id="lcopy">Код хуулах</button><button id="llink">Урих линк хуулах</button></div>
   <div class="sub" id="lcopied" style="text-align:center;min-height:20px;margin:6px 0 0"></div>
   <div id="lplayers"></div>
+  <div id="lhostlen"><label class="sub" for="llen" style="display:block;margin-top:10px">Тоглоомын урт</label><select id="llen"><option value="0">Бүтэн — дампуурах хүртэл</option><option value="25">25 тойрог (~40 мин)</option><option value="15">15 тойрог (~25 мин)</option><option value="8">8 тойрог (~15 мин)</option></select></div>
   <div class="row" id="lhost"><button id="lbot">+ Бот нэмэх</button><button id="lrem">− Хасах</button><button class="pr" id="lstart" style="flex-basis:100%">Тоглоом эхлүүлэх</button></div>
   <div class="sub" id="lwait" style="margin-top:12px"></div>
   <div class="row"><button id="lleave">Гарах</button></div>
@@ -183,14 +198,16 @@ const P=(n,s,p,g)=>({t:'prop',n,s,p,g}),RL=(n,s)=>({t:'rail',n,s,p:200}),U=(n,s)
 const SQ=[{t:'start',n:'Эхлэл',s:'ЭХЛЭЛ'},P('Өндөрхаан','Өндөрхаан',60,'dorn'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Чойбалсан','Чойбалсан',60,'dorn'),{t:'tax',n:'Орлогын татвар',s:'Татвар',amt:200},RL('Чингис хаан нисэх буудал','Нисэх буудал'),P('Мөрөн','Мөрөн',100,'khuv'),{t:'chance',n:'Аз',s:'Аз'},P('Хатгал','Хатгал',100,'khuv'),P('Хөвсгөл нуур','Хөвсгөл',120,'khuv'),
 {t:'jail',n:'Шорон',s:'ШОРОН'},P('Өлгий','Өлгий',140,'bar'),U('Дулааны цахилгаан станц','ДЦС'),P('Ховд','Ховд',140,'bar'),P('Улаангом','Улаангом',160,'bar'),RL('Замын-Үүд өртөө','Замын-Үүд'),P('Цэцэрлэг','Цэцэрлэг',180,'han'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Арвайхээр','Арвайхээр',180,'han'),P('Хархорин','Хархорин',200,'han'),
 {t:'park',n:'Амралт',s:'АМРАЛТ'},P('Алтай','Алтай',220,'gov'),{t:'chance',n:'Аз',s:'Аз'},P('Сайншанд','Сайншанд',220,'gov'),P('Даланзадгад','Даланзадгад',240,'gov'),RL('Сүхбаатар өртөө','Сүхбаатар'),P('Зүүнхараа','Зүүнхараа',260,'hoid'),P('Дархан','Дархан',260,'hoid'),U('Усны компани','Ус сувиг'),P('Эрдэнэт','Эрдэнэт',280,'hoid'),
-{t:'gojail',n:'Шоронд яв',s:'ШОРОНД ЯВ'},P('Тэрэлж','Тэрэлж',300,'tov'),P('Зуунмод','Зуунмод',300,'tov'),{t:'chest',n:'Хишиг',s:'Хишиг'},P('Хустай','Хустай',320,'tov'),RL('Улаанбаатар өртөө','УБ өртөө'),{t:'chance',n:'Аз',s:'Аз'},P('Зайсан','Зайсан',350,'ub'),{t:'tax',n:'Тансаг хэрэглээний татвар',s:'Тансаг',amt:100},P('Сүхбаатарын талбай','Талбай',400,'ub')];
+{t:'gojail',n:'Шоронд яв',s:'ШОРОНД ЯВ'},P('Тэрэлж','Тэрэлж',300,'tov'),P('Зуунмод','Зуунмод',300,'tov'),{t:'naadam',n:'Наадам',s:'Наадам'},P('Хустай','Хустай',320,'tov'),RL('Улаанбаатар өртөө','УБ өртөө'),{t:'chance',n:'Аз',s:'Аз'},P('Зайсан','Зайсан',350,'ub'),{t:'tax',n:'Тансаг хэрэглээний татвар',s:'Тансаг',amt:100},P('Сүхбаатарын талбай','Талбай',400,'ub')];
 
 const COLS=['#ff4d5a','#ffc531','#36d6c3','#a7e05a','#ff8fe0','#f4f6fb'];
 const hc=i=>i<10?50:i<20?100:i<30?150:200;
 const pos=i=>i===0?[1,1]:i<10?[1,i+1]:i===10?[1,11]:i<20?[i-9,11]:i===20?[11,11]:i<30?[11,31-i]:i===30?[11,1]:[41-i,1];
 const side=i=>i%10===0?'cor':i<10?'top':i<20?'rgt':i<30?'bot':'lft';
 const H=(col,cls='')=>`<svg class="hz ${cls}" style="--pc:${col}" aria-hidden="true"><use href="#hz"/></svg>`;
-const ICON={start:'➜',jail:'▥',park:'◠',gojail:'✕',chest:'◆',chance:'?',tax:'%',util:'ϟ'};
+const GER='<svg class="gi" viewBox="0 0 12 10" aria-hidden="true"><path d="M.6 9.4V5.6Q6 .4 11.4 5.6v3.8z" fill="#fff" stroke="#6b4a2a" stroke-width=".7"/><path d="M1.2 5.6h9.6" stroke="#d7262e" stroke-width=".8"/><rect x="4.9" y="6.4" width="2.2" height="3" fill="#d7262e"/><circle cx="6" cy="2.2" r=".8" fill="#f2b632"/></svg>';
+const ORD='<svg class="gi" viewBox="0 0 14 11" aria-hidden="true" style="width:1.5em;height:1.2em"><path d="M1 10.6V6h12v4.6z" fill="#fff" stroke="#6b4a2a" stroke-width=".7"/><path d="M.2 6.2 7 1.8l6.8 4.4z" fill="#2fae64" stroke="#14532d" stroke-width=".6"/><path d="M2.4 4.6 7 .6l4.6 4" fill="none" stroke="#f2b632" stroke-width=".8"/><rect x="5.8" y="7.4" width="2.4" height="3.2" fill="#d7262e"/></svg>';
+const ICON={naadam:'➶',start:'➜',jail:'▥',park:'◠',gojail:'✕',chest:'◆',chance:'?',tax:'%',util:'ϟ'};
 
 let S=null, mode=null; // mode: 'local' | 'online'
 const O={db:null,me:null,code:null,ref:null,unsub:null};
@@ -278,6 +295,7 @@ function land(G,pi){const p=G.P[pi],i=p.pos,q=SQ[i];if(p.out)return;
   else if(q.t==='tax'){log(G,`${N(G,pi)}: ${q.n} ${M(q.amt)}`);pay(G,pi,q.amt,'pot')}
   else if(q.t==='chance'||q.t==='chest')drawCard(G,pi,q.t);
   else if(q.t==='gojail')sendJail(G,pi);
+  else if(q.t==='naadam'){if(p.bot)archPrize(G,pi,rnd(101));else G.naadam=pi}
   else if(q.t==='park'&&G.pot>0){log(G,`${N(G,pi)} Амралтын сангаас ${M(G.pot)} авлаа!`);p.money+=G.pot;G.pot=0}}
 function buy(G,pi,i){G.P[pi].money-=SQ[i].p;G.own[i]={o:pi,h:0,m:0};log(G,`${N(G,pi)}: ${SQ[i].n} худалдаж авлаа (${M(SQ[i].p)})`)}
 function startAuc(G,i){const a=alive(G),s=a.indexOf(G.cur);const order=[...a.slice(s+1),...a.slice(0,s+1)];
@@ -289,10 +307,14 @@ function nextBidder(G){const A=G.auc,rem=A.order.filter(x=>!A.passed.includes(x)
   let k=A.k;for(let n=0;n<A.order.length;n++){k=(k+1)%A.order.length;const x=A.order[k];if(rem.includes(x)&&x!==A.by){A.k=k;return}}
   G.auc=null}
 const bidder=G=>G.auc?G.auc.order[G.auc.k]:-1;
-function nextTurn(G){G.note=null;if(G.over)return;let c=G.cur;do c=(c+1)%G.P.length;while(G.P[c].out);G.cur=c;G.dbl=0;G.again=false;G.rolled=false;log(G,`— Ээлж: ${N(G,c)} —`)}
+function nextTurn(G){G.note=null;if(G.over)return;const prev=G.cur;let c=G.cur;do c=(c+1)%G.P.length;while(G.P[c].out);if(c<=prev){G.round=(G.round||1)+1;if(G.maxRound&&G.round>G.maxRound){timeUp(G);return}}G.cur=c;G.dbl=0;G.again=false;G.rolled=false;log(G,`— Ээлж: ${N(G,c)} —`)}
+function archPrize(G,pi,v){v=Math.max(0,Math.min(100,Math.round(v)));const m=v>=90?150:v>=70?100:v>=40?50:0;G.P[pi].money+=m;G.naadam=null;
+  G.note={k:'Наадам',txt:`Сур харваа: ${v} оноо${m?` — ${m}₮ шагнал!`:' — оносонгүй.'}`,pi};log(G,`${N(G,pi)} Наадамд сур харваж ${v} оноо авлаа${m?` (+${M(m)})`:''}`)}
+function worth(G,pi){let w=G.P[pi].money;for(const i in G.own){const o=G.own[i];if(o.o===pi)w+=(o.m?SQ[i].p/2:SQ[i].p)+o.h*hc(+i)}return w}
+function timeUp(G){const a=alive(G);let best=a[0];a.forEach(k=>{if(worth(G,k)>worth(G,best))best=k});G.over=true;G.winner=best;G.byTime=true;G.phase='over';log(G,`Тойрог дууслаа! Хамгийн их хөрөнгөтэй ${N(G,best)} ялалаа (${M(worth(G,best))})`)}
 function after(G){if(G.over){G.phase='over';return}
   if(G.P[G.cur].out){nextTurn(G)}
-  G.phase=G.debt?'debt':G.buy!=null?'buy':G.auc?'auction':(!G.rolled||G.again)?'roll':'end'}
+  G.phase=G.debt?'debt':G.naadam!=null?'naadam':G.buy!=null?'buy':G.auc?'auction':(!G.rolled||G.again)?'roll':'end'}
 function doRoll(G,pi){const p=G.P[pi],sh=[0,1,2,3].map(pickSH),d=sh.reduce((t,k)=>t+SH[k].v,0),dbl=sh.filter(k=>k===3).length>=2;
   G.dice=sh;G.rollId=(G.rollId||0)+1;G.last=d;G.rolled=true;G.again=false;G.note=null;
   log(G,`${N(G,pi)}: ${sh.map(k=>SH[k].n).join(', ')} = ${d}${dbl?' (хос морь!)':''}`);
@@ -351,6 +373,11 @@ function apply(G,a){const pi=a.pi,p=G.P[pi];if(!p||G.over)return false;
     if(!T.gp.length&&!T.tp.length&&!T.gm&&!T.tm)return false;
     G.trade={from:pi,to:T.to,gp:T.gp,tp:T.tp,gm:T.gm,tm:T.tm};log(G,`${N(G,pi)} → ${N(G,T.to)} солилцоо санал болгов`)}break;
   case 'tacc':if(!G.trade||G.trade.to!==pi)return false;execTrade(G);break;
+  case 'arch':if(G.phase!=='naadam'||G.naadam!==pi)return false;archPrize(G,pi,+a.v||0);break;
+  case 'tout':{if(decider(G)!==pi||a.rev!==G.rev)return false;log(G,`${N(G,pi)}-ийн ээлжийн хугацаа дууслаа`);
+    if(G.trade){G.trade=null}else if(G.phase==='roll'){doRoll(G,pi)}else if(G.phase==='buy'){const i=G.buy;G.buy=null;startAuc(G,i)}
+    else if(G.phase==='auction'){G.auc.passed.push(pi);nextBidder(G)}else if(G.phase==='end'){nextTurn(G)}else if(G.phase==='naadam'){archPrize(G,pi,0)}
+    else if(G.phase==='debt'){autoLiq(G,pi);const D=G.debt;if(p.money>=0){credit(G,D.to,D.amt);G.debt=null}else{const paid=Math.max(0,D.amt+p.money);G.debt=null;bankrupt(G,pi,D.to);credit(G,D.to,paid)}}}break;
   case 'tdec':if(!G.trade||(G.trade.to!==pi&&G.trade.from!==pi))return false;log(G,`Солилцоо цуцлагдлаа`);G.trade=null;break;
   default:return false}
   after(G);return true}
@@ -366,7 +393,14 @@ async function push(){if(mode==='local'){try{localStorage.setItem('mb_local',JSO
 function toast(t){$('msg').textContent=t}
 
 /* ---------- render ---------- */
-let disp=[],lastRoll=null,botT=null,mv=[];
+let disp=[],lastRoll=null,botT=null,mv=[],toutT=null,tRev=-1,tStart=0,archRaf=0;
+const turnLim=()=>S&&S.phase==='auction'?20:45;
+setInterval(()=>{const e=$('tmr');if(!e||!S)return;const l=Math.max(0,Math.ceil(turnLim()-(Date.now()-tStart)/1000));e.textContent=`· ${l} сек`;e.style.color=l<=10?'#ff8a8a':''},500);
+function archUI(pi){const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px;width:100%';
+  w.innerHTML='<div class="arch"><i></i></div><button class="pr">Харвах</button>';$('acts').appendChild(w);
+  const mk=w.querySelector('i'),t0=performance.now();let x=0,stop=false;
+  const loop=t=>{if(stop)return;x=50+50*Math.sin((t-t0)/1000*Math.PI*1.35);mk.style.left=x+'%';archRaf=requestAnimationFrame(loop)};archRaf=requestAnimationFrame(loop);
+  w.querySelector('button').onclick=()=>{if(stop)return;stop=true;cancelAnimationFrame(archRaf);const v=100-Math.abs(x-50)*2;w.querySelector('button').disabled=true;setTimeout(()=>doAct({t:'arch',pi,v}),500)}}
 function drawTokens(){if(!S||!S.P)return;SQ.forEach((q,i)=>{const tk=$('c'+i).querySelector('.tk');tk.classList.toggle('many',S.P.filter((p,k)=>!p.out&&disp[k]===i).length>3);tk.innerHTML=S.P.map((p,k)=>!p.out&&disp[k]===i?H(p.col,(k===S.cur?'now ':'')+(mv[k]?'run ':'')+(i<20?'fl':'')):'').join('')})}
 setInterval(()=>{if(!S||!S.P||S.phase==='lobby')return;let ch=false;S.P.forEach((p,k)=>{const was=!!mv[k];if(disp[k]===undefined||disp[k]===p.pos){mv[k]=false;if(was)ch=true;return}const d=(p.pos-disp[k]+40)%40;disp[k]=d>12?p.pos:(disp[k]+1)%40;mv[k]=disp[k]!==p.pos;ch=true});if(ch)drawTokens()},340);
 function btn(l,a,c,dis){return{l,a,c,dis}}
@@ -375,10 +409,11 @@ function render(){
   $('lobby').hidden=true;$('setup').hidden=true;
   if(disp.length!==S.P.length)disp=S.P.map(p=>p.pos);
   SQ.forEach((q,i)=>{const c=$('c'+i),o=S.own[i];c.classList.toggle('own',!!o);c.classList.toggle('mort',!!(o&&o.m));if(o)c.style.setProperty('--oc',S.P[o.o].col);
-    c.querySelector('.hs').textContent=o&&o.h?(o.h===5?'★':'●'.repeat(o.h)):''});
+    c.querySelector('.hs').innerHTML=o&&o.h?(o.h===5?ORD:GER.repeat(o.h)):''});
   drawTokens();
   if(S.rollId!==lastRoll){const first=lastRoll===null;lastRoll=S.rollId;if(S.dice&&S.dice.length===4){if(first)drawSH(S.dice);else shake(S.dice)}}
-  $('pot').textContent=S.pot?`Амралтын сан: ${M(S.pot)}`:'';
+  $('pot').textContent=[S.maxRound?`Тойрог ${Math.min(S.round||1,S.maxRound)}/${S.maxRound}`:'',S.pot?`Амралтын сан: ${M(S.pot)}`:''].filter(Boolean).join(' · ');
+  $('reacts').hidden=mode!=='online'||S.over;
   const nt=$('note');if(S.note){nt.hidden=false;nt.innerHTML=`<b style="color:${S.note.k==='Аз'?'#c2187a':'#9a6a00'}">${S.note.k.toUpperCase()}</b>${esc(S.note.txt)}`}else nt.hidden=true;
   $('players').innerHTML=S.P.map((p,k)=>`<div class="pl${k===S.cur?' cur':''}${p.out?' out':''}"><div class="h">${H(p.col,'fl')}${esc(p.name)}${mode==='online'&&p.uid===O.me?'<span class="you">та</span>':''} <span class="tag">${p.out?'дампуурсан':p.bot?'бот':''}${p.jail>=0?' · шоронд':''}${p.jc?' · хуудас '+p.jc:''}</span></div><div class="m">${M(p.money)}</div><div class="chips">${SQ.map((q,i)=>S.own[i]&&S.own[i].o===k?`<button class="chip${S.own[i].m?' m':''}" style="--g:${q.g?GR[q.g][0]:'#c9d3e6'}" aria-label="${q.n}" data-i="${i}"></button>`:'').join('')}</div></div>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>info(+b.dataset.i));
@@ -393,12 +428,16 @@ function render(){
   else if(S.phase==='auction'){const A=S.auc,q=SQ[A.i];msg=`<span>Дуудлага: <b>${q.n}</b> (${M(q.p)})<br>Үнэ: ${M(A.bid)}${A.by>=0?' · '+N(S,A.by):''} · Ээлж: ${N(S,d)}</span>`;
     if(me){const m=S.P[d].money;bs=[10,50,100].map(v=>btn('+'+v,{t:'bid',pi:d,v},v===10?'pr':'',A.bid+v>m));bs.push(btn('Өнжих',{t:'pass',pi:d}))}}
   else if(S.phase==='debt'){msg=`${nm}: өр төлөх мөнгө хүрэхгүй (${M(p.money)}). Газар дээрээ дарж зарах/барьцаалаарай.`;if(me)bs=[btn('Төлөх',{t:'payd',pi:d},'pr',p.money<0),btn('Автоматаар',{t:'auto',pi:d}),btn('Дампуурах',{t:'bk',pi:d},'rd')]}
+  else if(S.phase==='naadam'){msg=me?`<b>Наадам!</b> Сум голд нь (шар хэсэгт) ирэхэд «Харвах» дар`:`${nm} Наадамд сур харваж байна…`;if(me)bs=[{arch:true}]}
   else if(S.phase==='end'){msg=me?`${nm}: газар дээрээ дарж байшин барьж болно`:`Ээлж: <b>${nm}</b>`;if(me)bs=[btn('Ээлж дуусгах',{t:'end',pi:d},'pr'),{l:'Солилцох',f:()=>tradeUI(d)}]}
   if(!me&&!S.over&&d>=0&&!S.P[d].bot&&mode==='online')msg+=`<br><span class="tag">${N(S,d)}-г хүлээж байна…</span>`;
-  $('msg').innerHTML=msg;$('acts').innerHTML='';
-  bs.forEach(o=>{const b=document.createElement('button');b.textContent=o.l;if(o.c)b.className=o.c;b.disabled=!!o.dis;b.onclick=o.f||(()=>doAct(o.a));$('acts').appendChild(b)});
+  if(mode==='online'&&!S.over&&d>=0&&!S.P[d].bot)msg+=` <span class="tag" id="tmr"></span>`;
+  $('msg').innerHTML=`<span>${msg}</span>`;$('acts').innerHTML='';
+  cancelAnimationFrame(archRaf);bs.forEach(o=>{if(o.arch){archUI(d);return}const b=document.createElement('button');b.textContent=o.l;if(o.c)b.className=o.c;b.disabled=!!o.dis;b.onclick=o.f||(()=>doAct(o.a));$('acts').appendChild(b)});
   if(S.over&&!$('modal').dataset.won){$('modal').dataset.won='1';win()}
   if(!$('modal').hidden&&$('modal').dataset.i)info(+$('modal').dataset.i);
+  if(S.rev!==tRev){tRev=S.rev;tStart=Date.now()}
+  clearTimeout(toutT);if(mode==='online'&&runsBots()&&!S.over&&d>=0&&!S.P[d].bot){const r=S.rev,lim=turnLim();toutT=setTimeout(()=>{if(S&&S.rev===r)doAct({t:'tout',pi:d,rev:r})},lim*1000+1500)}
   clearTimeout(botT);if(runsBots()&&d>=0&&S.P[d].bot){const r=S.rev;const rem=Math.max(0,...S.P.map((p,k)=>{const x=disp[k]===undefined?0:(p.pos-disp[k]+40)%40;return x>12?0:x}));botT=setTimeout(()=>{if(S&&S.rev===r)doAct({t:'bot',pi:d})},rem*340+(S.phase==='end'?600:1100))}}
 async function shake(v){for(let k=0;k<7;k++){drawSH([0,1,2,3].map(()=>rnd(4)),true);await new Promise(r=>setTimeout(r,90))}drawSH(v)}
 
@@ -412,14 +451,14 @@ function info(i){const q=SQ[i],m=$('modal'),o=S&&S.own&&S.own[i];m.dataset.i=i;l
     else h+=`<tr><td>1 компани</td><td>шагай × 4</td></tr><tr><td>2 компани</td><td>шагай × 10</td></tr>`;
     h+=`<tr><td>Барьцааны үнэ</td><td>${M(q.p/2)}</td></tr></table>`;
     if(o&&ctrl(o.o)&&mayManage(S,o.o)){const pi=o.o;h+=`<div class="row">${q.t==='prop'?`<button data-k="b" ${canBuild(S,i,pi)?'':'disabled'}>Байшин барих ${M(hc(i))}</button><button data-k="s" ${canSell(S,i,pi)?'':'disabled'}>Байшин зарах +${M(hc(i)/2)}</button>`:''}${o.m?`<button data-k="u" ${canUnm(S,i,pi)?'':'disabled'}>Барьцаа чөлөөлөх ${M(unmCost(i))}</button>`:`<button data-k="m" ${canMort(S,i,pi)?'':'disabled'}>Барьцаалах +${M(q.p/2)}</button>`}</div>`}
-  } else h=`<h2>${q.n}</h2><div class="sub">${{start:'Энд буух эсвэл давахад 200₮ авна.',jail:'Шоронд байгаа эсвэл зүгээр зочилж байна.',park:'Татвар, торгуулийн сан энд хуримтлагдана. Буусан хүн бүгдийг авна.',gojail:'Шууд шоронд орно, Эхлэлийг давсанд тооцохгүй.',chest:'Хишгийн хуудас татна.',chance:'Азын хуудас татна.',tax:`${q.amt}₮ татвар — Амралтын санд орно.`}[q.t]}</div>`;
+  } else h=`<h2>${q.n}</h2><div class="sub">${{start:'Энд буух эсвэл давахад 200₮ авна.',jail:'Шоронд байгаа эсвэл зүгээр зочилж байна.',park:'Татвар, торгуулийн сан энд хуримтлагдана. Буусан хүн бүгдийг авна.',gojail:'Шууд шоронд орно, Эхлэлийг давсанд тооцохгүй.',chest:'Хишгийн хуудас татна.',naadam:'Наадам! Сур харваж 150₮ хүртэл шагнал аваарай.',chance:'Азын хуудас татна.',tax:`${q.amt}₮ татвар — Амралтын санд орно.`}[q.t]}</div>`;
   $('mc').innerHTML=h+`<div class="row"><button class="pr" id="mx">Хаах</button></div>`;
   $('mx').onclick=closeModal;
   $('mc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>doAct({t:'man',pi:o.o,i,k:b.dataset.k}));
   m.hidden=false}
 function closeModal(){$('modal').hidden=true;$('modal').dataset.i=''}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-function win(){const p=S.P[S.winner];$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>Монголын хамгийн баян хүн боллоо — ${M(p.money)}</p><button class="pr" id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()}}
+function win(){const p=S.P[S.winner];const rk=alive(S).concat(S.P.map((q,k)=>q.out?k:-1).filter(k=>k>=0)).map(k=>[k,S.P[k].out?0:worth(S,k)]).sort((a,b)=>b[1]-a[1]);$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>${S.byTime?'Тойрог дуусахад хамгийн их хөрөнгөтэй байлаа':'Монголын хамгийн баян хүн боллоо'} — ${M(worth(S,S.winner))}</p><div class="rank">${rk.map(([k,w],i)=>`<div><span>${i+1}. ${esc(S.P[k].name)}</span><b>${S.P[k].out?'дампуурсан':M(w)}</b></div>`).join('')}</div><button class="pr" id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()}}
 
 function tradeUI(pi){const others=alive(S).filter(k=>k!==pi);if(!others.length)return;let to=others[0];
   const draw=()=>{const mine=SQ.map((q,i)=>i).filter(i=>tradable(S,i,pi)),theirs=SQ.map((q,i)=>i).filter(i=>tradable(S,i,to));
@@ -446,10 +485,10 @@ function drawRows(){$('prows').innerHTML=rows.map((r,k)=>`<div class="prow">${H(
   $('addp').disabled=rows.length>=6;$('remp').disabled=rows.length<=2}
 $('addp').onclick=()=>{rows.push({n:BN[rows.length-1]||'Бот',b:true});drawRows()};
 $('remp').onclick=()=>{rows.pop();drawRows()};
-function newState(list,extra){const G={P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};
+function newState(list,extra){const G={P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',round:1,maxRound:0,naadam:null,rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};
   log(G,'Тоглоом эхэллээ. Хүн бүр 1,500₮-тэй.');log(G,`— Ээлж: ${N(G,0)} —`);return G}
 function reset(){disp=[];lastRoll=null;closeModal();delete $('modal').dataset.won}
-$('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})));$('room').hidden=true;render();push()};
+$('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})),{maxRound:+$('glen').value||0});$('room').hidden=true;render();push()};
 $('resume').onclick=()=>{try{const g=JSON.parse(localStorage.getItem('mb_local'));if(g&&g.P){leaveOnline();mode='local';reset();S=g;$('room').hidden=true;render()}}catch(e){}};
 function openSetup(){drawRows();let has=false;try{const g=JSON.parse(localStorage.getItem('mb_local')||'null');has=!!(g&&g.P&&!g.over)}catch(e){}$('resume').hidden=!has;$('setup').hidden=false}
 $('newg').onclick=openSetup;
@@ -492,8 +531,13 @@ const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 function netStat(){const e=$('ostat');if(!e)return;if(!O.ready){e.textContent='Онлайн сервертэй холбогдож байна…';return}
   if(!O.db){e.textContent='Онлайн сервертэй холбогдож чадсангүй. Интернэтээ шалгаад хуудсаа дахин нээнэ үү.';return}
   e.textContent=O.brokers===undefined?'Онлайн сервер бэлэн':O.brokers?`Онлайн сервер бэлэн (${O.brokers} холболт)`:'Сервертэй холболт тасарсан — дахин холбогдож байна…'}
-function leaveOnline(){if(O.unsub)O.unsub();O.unsub=null;O.ref=null;O.code=null;try{localStorage.removeItem('mb_room')}catch(e){}if(mode==='online'){mode=null}$('room').hidden=true;$('lobby').hidden=true}
-function subscribe(code){if(O.unsub)O.unsub();O.code=code;O.ref=O.db.doc('games/'+code);mode='online';reset();S=null;
+function leaveOnline(){if(O.unsub)O.unsub();O.unsub=null;if(O.runsub)O.runsub();O.runsub=null;O.rref=null;O.ref=null;O.code=null;try{localStorage.removeItem('mb_room')}catch(e){}if(mode==='online'){mode=null}$('room').hidden=true;$('lobby').hidden=true}
+const RX=['😂','👏','😱','😡','🐎','Хөөе!'];
+function bubble(name,e){if(!RX.includes(e))return;const d=document.createElement('div');d.textContent=`${name}: ${e}`;$('rx').appendChild(d);setTimeout(()=>d.remove(),2700)}
+document.querySelectorAll('#reacts button').forEach(b=>b.onclick=()=>{if(b.disabled||!S)return;const me=S.P.find(p=>p.uid===O.me),name=me?me.name:'Үзэгч';
+  b.disabled=true;setTimeout(()=>b.disabled=false,1500);if(O.rref){O.rref.set({n:String(name).slice(0,16),e:b.dataset.e,t:Date.now()}).catch(()=>{})}});
+function subscribe(code){if(O.unsub)O.unsub();if(O.runsub)O.runsub();O.rref=O.db.doc('games/'+code+'/r/last');const since=Date.now();let lastT=0;
+  O.runsub=O.rref.onSnapshot(sn=>{if(!sn.exists)return;const d=sn.data();if(!d||typeof d.t!=='number'||d.t<since-3000||d.t===lastT)return;lastT=d.t;bubble(String(d.n||'?').slice(0,16),String(d.e))},()=>{});O.code=code;O.ref=O.db.doc('games/'+code);mode='online';reset();S=null;
   try{localStorage.setItem('mb_room',code)}catch(e){}
   $('room').hidden=false;$('room').textContent='Өрөө '+code+' ⧉';$('room').setAttribute('aria-label','Өрөөний код хуулах');
   const t=setTimeout(()=>toast('Өрөөтэй холбогдож чадахгүй байна…'),10000);
@@ -520,12 +564,13 @@ async function joinRoom(){if(!O.db)return oerr('Онлайн горим одоо
 function renderLobby(){$('setup').hidden=true;$('lobby').hidden=false;const host=S.host===O.me;
   $('lcode').textContent=O.code||'';$('llink').hidden=!inviteURL();
   $('lplayers').innerHTML=S.P.map((p,k)=>`<div class="lp">${H(COLS[k],'fl')}${esc(p.name)}${p.bot?' <span class="tag">бот</span>':''}${p.uid===O.me?' <span class="you">та</span>':''}${p.uid&&p.uid===S.host?' <span class="tag">· эзэн</span>':''}</div>`).join('');
-  $('lhost').hidden=!host;$('lbot').disabled=S.P.length>=6;$('lrem').disabled=S.P.length<=1||!S.P[S.P.length-1].bot;$('lstart').disabled=S.P.length<2;
-  $('lwait').textContent=host?'2–6 тоглогч бүрдвэл эхлүүлнэ үү.':'Өрөөний эзэн тоглоомыг эхлүүлэхийг хүлээж байна…'}
+  $('lhost').hidden=!host;$('lhostlen').hidden=!host;$('llen').value=String(S.len||0);$('lbot').disabled=S.P.length>=6;$('lrem').disabled=S.P.length<=1||!S.P[S.P.length-1].bot;$('lstart').disabled=S.P.length<2;
+  $('lwait').textContent=(host?'2–6 тоглогч бүрдвэл эхлүүлнэ үү.':'Өрөөний эзэн тоглоомыг эхлүүлэхийг хүлээж байна…')+(S.len?` Урт: ${S.len} тойрог.`:'')}
+$('llen').onchange=e=>lobbyEdit(d=>{d.len=+e.target.value||0});
 function lobbyEdit(f){if(!S||S.phase!=='lobby')return;const d=clone(S);f(d);d.rev=(S.rev||0)+1;S=d;render();push()}
 $('lbot').onclick=()=>lobbyEdit(d=>{if(d.P.length<6)d.P.push({name:BN[d.P.length-1]||'Бот',bot:true,uid:null})});
 $('lrem').onclick=()=>lobbyEdit(d=>{if(d.P.length>1&&d.P[d.P.length-1].bot)d.P.pop()});
-$('lstart').onclick=()=>{if(!S||S.phase!=='lobby'||S.host!==O.me)return;const G=newState(S.P,{host:O.me,rev:(S.rev||0)+1});S=G;render();push()};
+$('lstart').onclick=()=>{if(!S||S.phase!=='lobby'||S.host!==O.me)return;const G=newState(S.P,{host:O.me,rev:(S.rev||0)+1,maxRound:+S.len||0});S=G;render();push()};
 $('lleave').onclick=()=>{leaveOnline();S=null;openSetup()};
 
 drawRows();openSetup();
