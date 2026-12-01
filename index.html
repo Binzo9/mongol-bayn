@@ -147,7 +147,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
     <div class="row"><button class="pr" id="create">Өрөө үүсгэх</button></div>
     <div class="sub" style="margin-top:14px">Эсвэл найзынхаа өрөөнд нэгдэх:</div>
     <div class="row"><input id="ocode" maxlength="4" placeholder="КОД" style="flex:1 1 40%;text-transform:uppercase;letter-spacing:3px" autocapitalize="characters"><button id="join">Нэгдэх</button></div>
-    <div class="err" id="oerr"></div>
+    <div class="err" id="oerr"></div><div class="sub" id="ostat" style="margin-top:6px"></div>
   </div>
 </div></div>
 <div class="ov" id="lobby" hidden><div class="card">
@@ -452,7 +452,7 @@ $('resume').onclick=()=>{try{const g=JSON.parse(localStorage.getItem('mb_local')
 function openSetup(){drawRows();let has=false;try{const g=JSON.parse(localStorage.getItem('mb_local')||'null');has=!!(g&&g.P&&!g.over)}catch(e){}$('resume').hidden=!has;$('setup').hidden=false}
 $('newg').onclick=openSetup;
 $('tL').onclick=()=>{$('tL').classList.add('on');$('tO').classList.remove('on');$('secL').hidden=false;$('secO').hidden=true};
-$('tO').onclick=()=>{$('tO').classList.add('on');$('tL').classList.remove('on');$('secO').hidden=false;$('secL').hidden=true;if(!O.db)$('oerr').textContent='Онлайн холболт бэлдэж байна…'};
+$('tO').onclick=()=>{$('tO').classList.add('on');$('tL').classList.remove('on');$('secO').hidden=false;$('secL').hidden=true;netStat()};
 
 /* ---------- copy ---------- */
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -467,22 +467,29 @@ $('lcopy').onclick=()=>doCopy('code');$('llink').onclick=()=>doCopy('link');$('r
 /* Claude-аас гадна, Firebase тохиргоогүй үед: нийтийн MQTT серверээр өрөөний төлөвийг дамжуулна (retain=сүүлийн төлөв хадгалагдана) */
 async function mqttDB(){
   await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-  const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-  let cl=null;
-  for(const url of BROKERS){const c=mqtt.connect(url,{clientId:'mb_'+Math.random().toString(36).slice(2,12),reconnectPeriod:2000,connectTimeout:7000,clean:true});
-    const ok=await new Promise(r=>{const t=setTimeout(()=>r(false),8000);c.once('connect',()=>{clearTimeout(t);r(true)})});
-    if(ok){cl=c;break}c.end(true)}
-  if(!cl)return null;
-  const T=p=>'mongolbayan/v1/'+p,cache={},L={},subd={};
+  /* Бүх сервертэй зэрэг холбогдож, бүгд рүү нь бичнэ — ингэснээр тоглогчид өөр сервер дээр хуваагдахгүй */
+  const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+  const T=p=>'mongolbayan/v1/'+p,cache={},L={},subd={},live=[];
   const snap=d=>({exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
-  const sub=t=>{if(!subd[t]){subd[t]=1;cl.subscribe(t,{qos:1})}};
-  cl.on('connect',()=>{for(const t in subd)cl.subscribe(t,{qos:1})});
-  cl.on('message',(t,buf)=>{let d=null;try{const x=buf.toString();d=x?JSON.parse(x):null}catch(e){return}if(!d||typeof d!=='object')return;cache[t]=d;(L[t]||[]).slice().forEach(f=>f(snap(d)))});
+  const onMsg=(t,buf)=>{let d=null;try{const x=buf.toString();d=x?JSON.parse(x):null}catch(e){return}if(!d||typeof d!=='object')return;
+    const c=cache[t];if(c&&d.phase!=='lobby'&&c.phase!=='lobby'&&(d.rev||0)<(c.rev||0))return;cache[t]=d;(L[t]||[]).slice().forEach(f=>f(snap(d)))};
+  let first;const ready=new Promise(r=>first=r);
+  BROKERS.forEach(url=>{let c;try{c=mqtt.connect(url,{clientId:'mb_'+Math.random().toString(36).slice(2,12),reconnectPeriod:3000,connectTimeout:9000,clean:true})}catch(e){return}
+    c.on('connect',()=>{if(!live.includes(c))live.push(c);for(const t in subd)c.subscribe(t,{qos:1});O.brokers=live.length;first(true);netStat()});
+    c.on('close',()=>{const i=live.indexOf(c);if(i>=0)live.splice(i,1);O.brokers=live.length;netStat()});
+    c.on('error',()=>{});c.on('message',onMsg)});
+  const ok=await Promise.race([ready,new Promise(r=>setTimeout(()=>r(false),12000))]);
+  if(!ok)return null;
+  const sub=t=>{if(!subd[t]){subd[t]=1;live.forEach(c=>c.subscribe(t,{qos:1}))}};
   return{doc:p=>{const t=T(p);return{
-    get:()=>new Promise(res=>{if(cache[t])return res(snap(cache[t]));let done=false;const f=s=>{if(done)return;done=true;L[t]=L[t].filter(x=>x!==f);res(s)};(L[t]=L[t]||[]).push(f);sub(t);setTimeout(()=>f(snap(cache[t]||null)),2500)}),
-    set:d=>new Promise((ok,no)=>{cache[t]=d;cl.publish(t,JSON.stringify(d),{qos:1,retain:true},e=>e?no(e):ok())}),
+    get:()=>new Promise(res=>{if(cache[t])return res(snap(cache[t]));let done=false;const f=s=>{if(done)return;done=true;L[t]=(L[t]||[]).filter(x=>x!==f);res(s)};(L[t]=L[t]||[]).push(f);sub(t);setTimeout(()=>f(snap(cache[t]||null)),7000)}),
+    set:d=>{cache[t]=d;const m=JSON.stringify(d);if(!live.length)return Promise.reject(new Error('offline'));
+      return Promise.any(live.map(c=>new Promise((ok,no)=>c.publish(t,m,{qos:1,retain:true},e=>e?no(e):ok()))))},
     onSnapshot:(next,err)=>{(L[t]=L[t]||[]).push(next);sub(t);if(cache[t])setTimeout(()=>next(snap(cache[t])),0);return()=>{L[t]=(L[t]||[]).filter(x=>x!==next)}}}}}}
 const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+function netStat(){const e=$('ostat');if(!e)return;if(!O.ready){e.textContent='Онлайн сервертэй холбогдож байна…';return}
+  if(!O.db){e.textContent='Онлайн сервертэй холбогдож чадсангүй. Интернэтээ шалгаад хуудсаа дахин нээнэ үү.';return}
+  e.textContent=O.brokers===undefined?'Онлайн сервер бэлэн':O.brokers?`Онлайн сервер бэлэн (${O.brokers} холболт)`:'Сервертэй холболт тасарсан — дахин холбогдож байна…'}
 function leaveOnline(){if(O.unsub)O.unsub();O.unsub=null;O.ref=null;O.code=null;try{localStorage.removeItem('mb_room')}catch(e){}if(mode==='online'){mode=null}$('room').hidden=true;$('lobby').hidden=true}
 function subscribe(code){if(O.unsub)O.unsub();O.code=code;O.ref=O.db.doc('games/'+code);mode='online';reset();S=null;
   try{localStorage.setItem('mb_room',code)}catch(e){}
@@ -494,14 +501,16 @@ function subscribe(code){if(O.unsub)O.unsub();O.code=code;O.ref=O.db.doc('games/
 function oerr(t){$('oerr').textContent=t}
 $('create').onclick=async()=>{if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
   const name=$('oname').value.trim()||'Тоглогч';let code='';
-  for(let t=0;t<5;t++){code=[0,0,0,0].map(()=>CODEC[rnd(CODEC.length)]).join('');try{const s=await O.db.doc('games/'+code).get();if(!s.exists)break}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}}
+  for(let t=0;t<5;t++){code=[0,0,0,0].map(()=>CODEC[rnd(CODEC.length)]).join('');oerr('Өрөө үүсгэж байна…');try{const s=await Promise.race([O.db.doc('games/'+code).get(),new Promise(r=>setTimeout(()=>r({exists:false}),2000))]);if(!s.exists)break}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}}
   const L={phase:'lobby',host:O.me,P:[{name,uid:O.me,bot:false}],rev:1,created:Date.now()};
   try{await O.db.doc('games/'+code).set(L)}catch(e){return oerr('Өрөө үүсгэж чадсангүй. Интернэт эсвэл эрхээ шалгана уу.')}
-  S=null;subscribe(code);S=L;render()};
-$('join').onclick=async()=>{if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
+  oerr('');S=null;subscribe(code);S=L;render()};
+$('join').onclick=async()=>{if($('join').disabled)return;$('join').disabled=true;try{await joinRoom()}finally{$('join').disabled=false}};
+async function joinRoom(){if(!O.db)return oerr('Онлайн горим одоогоор ажиллахгүй байна.');
   const code=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return oerr('4 үсэгтэй код оруулна уу');
   let s;try{s=await O.db.doc('games/'+code).get()}catch(e){return oerr('Сервертэй холбогдож чадсангүй.')}
-  if(!s.exists)return oerr('Ийм өрөө олдсонгүй');const d=clone(s.data());
+  if(!s.exists){oerr('Өрөөг хайж байна…');await new Promise(r=>setTimeout(r,2500));try{s=await O.db.doc('games/'+code).get()}catch(e){}}
+  if(!s||!s.exists)return oerr('Ийм өрөө олдсонгүй. Кодоо шалгаад дахин оролдоно уу.');oerr('');const d=clone(s.data());
   if(!d.P.some(p=>p.uid===O.me)){
     if(d.phase!=='lobby'){oerr('Тоглоом аль хэдийн эхэлсэн — үзэгчээр нэгдлээ');}
     else if(d.P.length>=6)return oerr('Өрөө дүүрсэн байна');
@@ -530,7 +539,7 @@ drawRows();openSetup();
   }catch(e){O.db=null}}
   if(!O.db){try{O.db=await mqttDB()}catch(e){O.db=null}}let id=null;try{id=user?await user.id():null}catch(e){}
   if(!id){try{id=localStorage.getItem('mb_uid');if(!id){id='u'+Math.random().toString(36).slice(2,12);localStorage.setItem('mb_uid',id)}}catch(e){id='u'+Math.random().toString(36).slice(2,12)}}
-  O.me=id;if(O.db)$('tO').hidden=false;if(O.db&&$('oerr').textContent.startsWith('Онлайн холболт'))oerr('');
+  O.me=id;$('tO').hidden=false;O.ready=true;netStat();if(O.db&&$('oerr').textContent.startsWith('Онлайн холболт'))oerr('');
   let code=null;try{code=localStorage.getItem('mb_room')}catch(e){}
   const hc=(location.hash||'').slice(1).toUpperCase();
   if(O.db&&/^[A-Z]{4}$/.test(hc)){$('tO').click();$('ocode').value=hc;oerr('Нэрээ бичээд «Нэгдэх» дарна уу');$('setup').hidden=false;$('oname').focus();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
