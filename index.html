@@ -103,7 +103,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 </style>
 </head>
 <body>
-<header><h1>Монгол <b>Баян</b></h1><div class="hb"><span class="badge" id="room" hidden></span><button id="newg">Шинэ тоглоом</button></div></header>
+<header><h1>Монгол <b>Баян</b></h1><div class="hb"><button class="badge" id="room" hidden style="min-height:36px;border:0;cursor:pointer"></button><button id="newg">Шинэ тоглоом</button></div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="gBone" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fffbf2"/><stop offset=".45" stop-color="#efe0bf"/><stop offset=".8" stop-color="#cfb17c"/><stop offset="1" stop-color="#9f7c48"/></radialGradient>
 <radialGradient id="gHollow" cx="50%" cy="50%" r="55%"><stop offset="0" stop-color="#8d6a3c"/><stop offset=".55" stop-color="#bf9f6c" stop-opacity=".8"/><stop offset="1" stop-color="#e8d6b0" stop-opacity="0"/></radialGradient>
@@ -153,6 +153,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 <div class="ov" id="lobby" hidden><div class="card">
   <h2>Өрөө</h2><div class="sub">Энэ кодыг найздаа илгээ:</div>
   <div class="code" id="lcode"></div>
+  <div class="row"><button class="pr" id="lcopy">Код хуулах</button><button id="llink">Урих линк хуулах</button></div>
+  <div class="sub" id="lcopied" style="text-align:center;min-height:20px;margin:6px 0 0"></div>
   <div id="lplayers"></div>
   <div class="row" id="lhost"><button id="lbot">+ Бот нэмэх</button><button id="lrem">− Хасах</button><button class="pr" id="lstart" style="flex-basis:100%">Тоглоом эхлүүлэх</button></div>
   <div class="sub" id="lwait" style="margin-top:12px"></div>
@@ -452,6 +454,15 @@ $('newg').onclick=openSetup;
 $('tL').onclick=()=>{$('tL').classList.add('on');$('tO').classList.remove('on');$('secL').hidden=false;$('secO').hidden=true};
 $('tO').onclick=()=>{$('tO').classList.add('on');$('tL').classList.remove('on');$('secO').hidden=false;$('secL').hidden=true;if(!O.db)$('oerr').textContent='Онлайн холболт бэлдэж байна…'};
 
+/* ---------- copy ---------- */
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+const inviteURL=()=>{const u=location.href.split('#')[0];return /^https?:/.test(u)&&!/claude\.ai|claudeusercontent/.test(u)?u+'#'+O.code:''};
+async function doCopy(kind){if(!O.code)return;const u=inviteURL();
+  const t=kind==='link'&&u?`Монгол Баян тоглоё! Энэ линкээр ороод нэгдээрэй: ${u} (өрөөний код: ${O.code})`:O.code;
+  const ok=await copyText(t);const m=ok?(kind==='link'&&u?'Урих линк хуулагдлаа — чатад буулгаарай':'Код хуулагдлаа: '+O.code):'Хуулж чадсангүй — кодыг гараар бичээрэй: '+O.code;
+  $('lcopied').textContent=m;if(!$('lobby').hidden)return;toast(m)}
+$('lcopy').onclick=()=>doCopy('code');$('llink').onclick=()=>doCopy('link');$('room').onclick=()=>doCopy('code');
 /* ---------- online ---------- */
 /* Claude-аас гадна, Firebase тохиргоогүй үед: нийтийн MQTT серверээр өрөөний төлөвийг дамжуулна (retain=сүүлийн төлөв хадгалагдана) */
 async function mqttDB(){
@@ -475,7 +486,7 @@ const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 function leaveOnline(){if(O.unsub)O.unsub();O.unsub=null;O.ref=null;O.code=null;try{localStorage.removeItem('mb_room')}catch(e){}if(mode==='online'){mode=null}$('room').hidden=true;$('lobby').hidden=true}
 function subscribe(code){if(O.unsub)O.unsub();O.code=code;O.ref=O.db.doc('games/'+code);mode='online';reset();S=null;
   try{localStorage.setItem('mb_room',code)}catch(e){}
-  $('room').hidden=false;$('room').textContent='Өрөө '+code;
+  $('room').hidden=false;$('room').textContent='Өрөө '+code+' ⧉';$('room').setAttribute('aria-label','Өрөөний код хуулах');
   const t=setTimeout(()=>toast('Өрөөтэй холбогдож чадахгүй байна…'),10000);
   O.unsub=O.ref.onSnapshot(snap=>{clearTimeout(t);if(!snap.exists){if(!snap.metadata.fromCache){toast('Өрөө олдсонгүй');}return}
     const d=clone(snap.data());if(!d||!Array.isArray(d.P))return;if(!S||(d.rev||0)>(S.rev||0)||d.phase==='lobby'){S=d;try{render()}catch(e){console.error(e)}}},
@@ -497,7 +508,7 @@ $('join').onclick=async()=>{if(!O.db)return oerr('Онлайн горим одо
     else{d.P.push({name:$('oname').value.trim()||'Тоглогч',uid:O.me,bot:false});d.rev=(d.rev||0)+1;try{await O.db.doc('games/'+code).set(d)}catch(e){return oerr('Нэгдэж чадсангүй. Интернэт эсвэл эрхээ шалгана уу.')}}}
   subscribe(code)};
 function renderLobby(){$('setup').hidden=true;$('lobby').hidden=false;const host=S.host===O.me;
-  $('lcode').textContent=O.code||'';
+  $('lcode').textContent=O.code||'';$('llink').hidden=!inviteURL();
   $('lplayers').innerHTML=S.P.map((p,k)=>`<div class="lp">${H(COLS[k],'fl')}${esc(p.name)}${p.bot?' <span class="tag">бот</span>':''}${p.uid===O.me?' <span class="you">та</span>':''}${p.uid&&p.uid===S.host?' <span class="tag">· эзэн</span>':''}</div>`).join('');
   $('lhost').hidden=!host;$('lbot').disabled=S.P.length>=6;$('lrem').disabled=S.P.length<=1||!S.P[S.P.length-1].bot;$('lstart').disabled=S.P.length<2;
   $('lwait').textContent=host?'2–6 тоглогч бүрдвэл эхлүүлнэ үү.':'Өрөөний эзэн тоглоомыг эхлүүлэхийг хүлээж байна…'}
@@ -521,7 +532,9 @@ drawRows();openSetup();
   if(!id){try{id=localStorage.getItem('mb_uid');if(!id){id='u'+Math.random().toString(36).slice(2,12);localStorage.setItem('mb_uid',id)}}catch(e){id='u'+Math.random().toString(36).slice(2,12)}}
   O.me=id;if(O.db)$('tO').hidden=false;if(O.db&&$('oerr').textContent.startsWith('Онлайн холболт'))oerr('');
   let code=null;try{code=localStorage.getItem('mb_room')}catch(e){}
-  if(O.db&&code&&/^[A-Z]{4}$/.test(code)){$('setup').hidden=true;subscribe(code)}
+  const hc=(location.hash||'').slice(1).toUpperCase();
+  if(O.db&&/^[A-Z]{4}$/.test(hc)){$('tO').click();$('ocode').value=hc;oerr('Нэрээ бичээд «Нэгдэх» дарна уу');$('setup').hidden=false;$('oname').focus();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  else if(O.db&&code&&/^[A-Z]{4}$/.test(code)){$('setup').hidden=true;subscribe(code)}
 }catch(e){}})();
 }
 </script>
