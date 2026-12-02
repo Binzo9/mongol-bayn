@@ -113,6 +113,9 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .rx div{background:#10305ef0;border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font-weight:700;animation:pop 2.6s forwards;white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .rank{text-align:left;margin:0 0 14px;font-size:15px}.rank div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffffff14}
+.mis{font-size:12px;color:#cfdaf3;margin:-2px 0 6px;line-height:1.35}.mis b{color:var(--gold)}.mis.ln{color:#ffb3a8}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--g);margin-right:3px;vertical-align:middle}
+.bh{margin:14px 0 4px;font-size:16px}
 </style>
 </head>
 <body>
@@ -141,6 +144,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
   <details><summary>Тоглох дүрэм</summary>
     <p>Ээлжээрээ 4 шагай хаяж (хонь 1, ямаа 2, тэмээ 3, морь 4 нүд), хот аймгуудыг худалдаж авна. Авахгүй бол тэр газар дуудлага худалдаанд орж, бүх тоглогч ээлжлэн үнэ өсгөнө. Бусдын газар дээр буувал түрээс төлнө. Нэг өнгийн бүх газрыг эзэмшвэл түрээс 2 дахин өсч, байшин барих эрхтэй болно (4 байшин, дараа нь зочид буудал ★).</p>
     <p>Өөрийн ээлжээр газар дээрээ дарж байшин барих, зарах, барьцаалах, «Солилцох» товчоор бусадтай газар, мөнгө солилцох санал тавьж болно. Эхлэлийг давахад 200₮. Татвар, торгууль «Амралт»-д хуримтлагдаж, тэнд буусан хүн авна. 2 ба түүнээс олон морь буувал «хос морь» — дахин хаяна, 3 удаа дараалвал шорон. Шоронгоос хос морь буулгаж гарна. Хамгийн сүүлд үлдсэн нь ялна.</p>
+    <p>Тоглогч бүр даалгавартай: биелүүлбэл бонус авч, шинэ даалгавар гарна. «Банк» товчоор 500₮ хүртэл зээл (3 тойргийн дараа 20% хүүтэй төлнө) авч, бүлгүүдийн хувьцаа (түрээсийн 10%) худалдаж авч болно.</p>
     <p>Онлайн: «Шинэ тоглоом» → «Онлайн өрөө» → өрөө үүсгээд 4 үсэгтэй кодоо найздаа өг. Найз чинь энэ хуудсыг нээгээд кодоор нэгдэнэ.</p>
   </details>
 </div>
@@ -267,7 +271,7 @@ function pay(G,pi,amt,to){const p=G.P[pi];if(p.out||amt<=0)return;p.money-=amt;
   const paid=Math.max(0,amt+p.money);bankrupt(G,pi,to);credit(G,to,paid)}
 function bankrupt(G,pi,to){const p=G.P[pi];log(G,`${N(G,pi)} дампуурлаа!`);
   for(const i in G.own){const o=G.own[i];if(o.o===pi){if(typeof to==='number'&&!G.P[to].out){o.o=to;o.h=0}else delete G.own[i]}}
-  p.money=0;p.out=true;p.jail=-1;if(G.trade&&(G.trade.from===pi||G.trade.to===pi))G.trade=null;
+  p.money=0;p.out=true;p.jail=-1;p.loan=null;for(const g in (G.sh||{}))G.sh[g]=G.sh[g].filter(x=>x!==pi);if(G.trade&&(G.trade.from===pi||G.trade.to===pi))G.trade=null;
   const a=alive(G);if(a.length===1){G.over=true;G.winner=a[0];log(G,`${N(G,a[0])} ялалаа!`)}}
 function moveTo(G,pi,to){const p=G.P[pi],st=(to-p.pos+40)%40;if(st&&p.pos+st>=40){p.money+=200;log(G,`${N(G,pi)} Эхлэлийг давж 200₮ авлаа`)}p.pos=to}
 function sendJail(G,pi){const p=G.P[pi];p.pos=10;p.jail=0;G.dbl=0;G.again=false;log(G,`${N(G,pi)} шоронд орлоо`)}
@@ -291,7 +295,7 @@ function land(G,pi){const p=G.P[pi],i=p.pos,q=SQ[i];if(p.out)return;
   if(q.p){const o=G.own[i];
     if(!o){if(p.bot){if(p.money-q.p>=120||completes(G,pi,i)&&p.money>=q.p)buy(G,pi,i);else{log(G,`${N(G,pi)}: ${q.n} авсангүй`);startAuc(G,i)}}
       else if(p.money>=q.p)G.buy=i;else{log(G,`${N(G,pi)}: ${q.n} авах мөнгө хүрсэнгүй`);startAuc(G,i)}}
-    else if(o.o!==pi&&!o.m&&!G.P[o.o].out){const r=rent(G,i);log(G,`${N(G,pi)} → ${N(G,o.o)}: ${q.n} түрээс ${M(r)}`);pay(G,pi,r,o.o)}}
+    else if(o.o!==pi&&!o.m&&!G.P[o.o].out){const r=rent(G,i);log(G,`${N(G,pi)} → ${N(G,o.o)}: ${q.n} түрээс ${M(r)}`);pay(G,pi,r,o.o);if(r>150){const f=G.P[o.o].fl=G.P[o.o].fl||{};f.r150=1}if(!p.out&&q.g)shareCut(G,q.g,r,o.o)}}
   else if(q.t==='tax'){log(G,`${N(G,pi)}: ${q.n} ${M(q.amt)}`);pay(G,pi,q.amt,'pot')}
   else if(q.t==='chance'||q.t==='chest')drawCard(G,pi,q.t);
   else if(q.t==='gojail')sendJail(G,pi);
@@ -307,12 +311,36 @@ function nextBidder(G){const A=G.auc,rem=A.order.filter(x=>!A.passed.includes(x)
   let k=A.k;for(let n=0;n<A.order.length;n++){k=(k+1)%A.order.length;const x=A.order[k];if(rem.includes(x)&&x!==A.by){A.k=k;return}}
   G.auc=null}
 const bidder=G=>G.auc?G.auc.order[G.auc.k]:-1;
-function nextTurn(G){G.note=null;if(G.over)return;const prev=G.cur;let c=G.cur;do c=(c+1)%G.P.length;while(G.P[c].out);if(c<=prev){G.round=(G.round||1)+1;if(G.maxRound&&G.round>G.maxRound){timeUp(G);return}}G.cur=c;G.dbl=0;G.again=false;G.rolled=false;log(G,`— Ээлж: ${N(G,c)} —`)}
-function archPrize(G,pi,v){v=Math.max(0,Math.min(100,Math.round(v)));const m=v>=90?150:v>=70?100:v>=40?50:0;G.P[pi].money+=m;G.naadam=null;
+function nextTurn(G){G.note=null;if(G.over)return;const prev=G.cur;let c=G.cur;do c=(c+1)%G.P.length;while(G.P[c].out);if(c<=prev){G.round=(G.round||1)+1;if(G.maxRound&&G.round>G.maxRound){timeUp(G);return}}G.cur=c;G.dbl=0;G.again=false;G.rolled=false;log(G,`— Ээлж: ${N(G,c)} —`);const lp=G.P[c];if(lp.loan&&(G.round||1)>=lp.loan.due){const a=lp.loan.amt;lp.loan=null;log(G,`${N(G,c)} зээлийн хугацаа дуусч ${M(a)} төллөө`);pay(G,c,a,null)}}
+function archPrize(G,pi,v){v=Math.max(0,Math.min(100,Math.round(v)));const m=v>=90?150:v>=70?100:v>=40?50:0;G.P[pi].money+=m;G.naadam=null;if(v>=70){const f=G.P[pi].fl=G.P[pi].fl||{};f.n70=1}
   G.note={k:'Наадам',txt:`Сур харваа: ${v} оноо${m?` — ${m}₮ шагнал!`:' — оносонгүй.'}`,pi};log(G,`${N(G,pi)} Наадамд сур харваж ${v} оноо авлаа${m?` (+${M(m)})`:''}`)}
-function worth(G,pi){let w=G.P[pi].money;for(const i in G.own){const o=G.own[i];if(o.o===pi)w+=(o.m?SQ[i].p/2:SQ[i].p)+o.h*hc(+i)}return w}
+const shPrice=g=>Math.round(grp(g).reduce((t,i)=>t+SQ[i].p,0)/4/10)*10;
+const shCount=(G,pi)=>Object.values(G.sh||{}).reduce((t,a)=>t+a.filter(x=>x===pi).length,0);
+function shareCut(G,g,r,owner){const hs=(G.sh&&G.sh[g])||[];if(!hs.length)return;const cut=Math.floor(r*.1);let tot=0;
+  hs.forEach(h=>{if(h===owner||G.P[h].out)return;const c=Math.min(cut,Math.max(0,G.P[owner].money));G.P[owner].money-=c;G.P[h].money+=c;tot+=c});
+  if(tot)log(G,`Хувьцаа эзэмшигчид ${GR[g][1]}-ийн түрээсээс ${M(tot)} авлаа`)}
+const houses=(G,pi)=>Object.values(G.own).reduce((t,o)=>t+(o.o===pi?o.h:0),0);
+const owned=(G,pi)=>Object.values(G.own).filter(o=>o.o===pi).length;
+const MIS=[
+ {t:'Говийн 3 хотыг бүгдийг эзэмш',b:300,ok:(G,pi)=>ownsAll(G,pi,'gov')},
+ {t:'Хөвсгөлийн 3 газрыг бүгдийг эзэмш',b:250,ok:(G,pi)=>ownsAll(G,pi,'khuv')},
+ {t:'Улаанбаатарын 2 газрыг эзэмш',b:300,ok:(G,pi)=>ownsAll(G,pi,'ub')},
+ {t:'Хангайн 3 газрыг бүгдийг эзэмш',b:250,ok:(G,pi)=>ownsAll(G,pi,'han')},
+ {t:'3 буудал эзэмш',b:250,ok:(G,pi)=>cnt(G,pi,'rail')>=3},
+ {t:'Хоёр компанийг хоёуланг нь эзэмш',b:150,ok:(G,pi)=>cnt(G,pi,'util')===2},
+ {t:'Нийт 3 гэр барь',b:250,ok:(G,pi)=>houses(G,pi)>=3},
+ {t:'Наадамд 70-аас дээш оноо ав',b:150,ok:(G,pi)=>!!(G.P[pi].fl&&G.P[pi].fl.n70)},
+ {t:'Нэг удаад 150₮-өөс их түрээс ав',b:200,ok:(G,pi)=>!!(G.P[pi].fl&&G.P[pi].fl.r150)},
+ {t:'2 хувьцаа эзэмш',b:150,ok:(G,pi)=>shCount(G,pi)>=2},
+ {t:'8 газар эзэмш',b:250,ok:(G,pi)=>owned(G,pi)>=8},
+ {t:'Мөнгөө 2,500₮ хүргэ',b:200,ok:(G,pi)=>G.P[pi].money>=2500}];
+function checkMis(G){alive(G).forEach(k=>{const p=G.P[k];if(p.mis==null||!MIS[p.mis])return;const m=MIS[p.mis];if(!m.ok(G,k))return;
+  p.money+=m.b;p.misDone=(p.misDone||0)+1;log(G,`${N(G,k)} даалгавар биелүүлэв: «${m.t}» +${M(m.b)}`);G.note={k:'Даалгавар',txt:`${G.P[k].name}: «${m.t}» биелүүллээ! +${m.b}₮`,pi:k};
+  p.mis=(G.mdeck&&G.mdeck.length)?G.mdeck.shift():null})}
+function worth(G,pi){let w=G.P[pi].money-(G.P[pi].loan?G.P[pi].loan.amt:0);for(const g in (G.sh||{}))w+=G.sh[g].filter(x=>x===pi).length*shPrice(g);for(const i in G.own){const o=G.own[i];if(o.o===pi)w+=(o.m?SQ[i].p/2:SQ[i].p)+o.h*hc(+i)}return w}
 function timeUp(G){const a=alive(G);let best=a[0];a.forEach(k=>{if(worth(G,k)>worth(G,best))best=k});G.over=true;G.winner=best;G.byTime=true;G.phase='over';log(G,`Тойрог дууслаа! Хамгийн их хөрөнгөтэй ${N(G,best)} ялалаа (${M(worth(G,best))})`)}
 function after(G){if(G.over){G.phase='over';return}
+  checkMis(G);
   if(G.P[G.cur].out){nextTurn(G)}
   G.phase=G.debt?'debt':G.naadam!=null?'naadam':G.buy!=null?'buy':G.auc?'auction':(!G.rolled||G.again)?'roll':'end'}
 function doRoll(G,pi){const p=G.P[pi],sh=[0,1,2,3].map(pickSH),d=sh.reduce((t,k)=>t+SH[k].v,0),dbl=sh.filter(k=>k===3).length>=2;
@@ -325,6 +353,8 @@ function doRoll(G,pi){const p=G.P[pi],sh=[0,1,2,3].map(pickSH),d=sh.reduce((t,k)
 
 /* ---------- bots ---------- */
 function botManage(G,pi){const p=G.P[pi];
+  if(p.money>800){G.sh=G.sh||{};for(const g in GR){const L=G.sh[g]||[];const ow=grp(g).map(i=>G.own[i]&&G.own[i].o);if(L.length<3&&L.filter(x=>x===pi).length<1&&ow.every(o=>o!=null&&o===ow[0])&&ow[0]!==pi&&p.money-shPrice(g)>600){G.sh[g]=L.concat(pi);p.money-=shPrice(g);log(G,`${N(G,pi)} ${GR[g][1]}-ийн хувьцаа авлаа (${M(shPrice(g))})`);break}}}
+  if(p.loan&&p.money-p.loan.amt>400){p.money-=p.loan.amt;p.loan=null;log(G,`${N(G,pi)} зээлээ төлж дуусгав`)}
   SQ.forEach((q,i)=>{if(canUnm(G,i,pi)&&p.money-unmCost(i)>400)manage(G,i,'u')});
   for(let g=0;g<30;g++){const c=SQ.map((q,i)=>i).filter(i=>canBuild(G,i,pi)&&p.money-hc(i)>=250);if(!c.length)break;c.sort((a,b)=>G.own[a].h-G.own[b].h);manage(G,c[0],'b')}}
 function val(G,list){return list.reduce((s,i)=>s+(G.own[i]&&G.own[i].m?SQ[i].p/2:SQ[i].p),0)}
@@ -378,6 +408,12 @@ function apply(G,a){const pi=a.pi,p=G.P[pi];if(!p||G.over)return false;
     if(G.trade){G.trade=null}else if(G.phase==='roll'){doRoll(G,pi)}else if(G.phase==='buy'){const i=G.buy;G.buy=null;startAuc(G,i)}
     else if(G.phase==='auction'){G.auc.passed.push(pi);nextBidder(G)}else if(G.phase==='end'){nextTurn(G)}else if(G.phase==='naadam'){archPrize(G,pi,0)}
     else if(G.phase==='debt'){autoLiq(G,pi);const D=G.debt;if(p.money>=0){credit(G,D.to,D.amt);G.debt=null}else{const paid=Math.max(0,D.amt+p.money);G.debt=null;bankrupt(G,pi,D.to);credit(G,D.to,paid)}}}break;
+  case 'loan':{const v=+a.v;if(G.cur!==pi||!(G.phase==='roll'||G.phase==='end')||G.trade||p.loan||![100,200,300,400,500].includes(v))return false;
+    p.money+=v;p.loan={amt:Math.round(v*1.2),due:(G.round||1)+3};log(G,`${N(G,pi)} банкнаас ${M(v)} зээл авлаа (${M(p.loan.amt)}-г ${p.loan.due}-р тойрогт төлнө)`)}break;
+  case 'repay':if(!mayManage(G,pi)||!p.loan||p.money<p.loan.amt)return false;p.money-=p.loan.amt;log(G,`${N(G,pi)} зээлээ төлж дуусгав (${M(p.loan.amt)})`);p.loan=null;break;
+  case 'sbuy':{const g=a.g;if(G.cur!==pi||!(G.phase==='roll'||G.phase==='end')||G.trade||!GR[g])return false;G.sh=G.sh||{};const L=G.sh[g]=G.sh[g]||[];
+    if(L.length>=3||p.money<shPrice(g))return false;p.money-=shPrice(g);L.push(pi);log(G,`${N(G,pi)} ${GR[g][1]}-ийн хувьцаа авлаа (${M(shPrice(g))})`)}break;
+  case 'ssell':{const g=a.g;if(!mayManage(G,pi)||!G.sh||!G.sh[g])return false;const k=G.sh[g].indexOf(pi);if(k<0)return false;G.sh[g].splice(k,1);p.money+=shPrice(g)/2;log(G,`${N(G,pi)} ${GR[g][1]}-ийн хувьцаа зарлаа (+${M(shPrice(g)/2)})`)}break;
   case 'tdec':if(!G.trade||(G.trade.to!==pi&&G.trade.from!==pi))return false;log(G,`Солилцоо цуцлагдлаа`);G.trade=null;break;
   default:return false}
   after(G);return true}
@@ -415,7 +451,7 @@ function render(){
   $('pot').textContent=[S.maxRound?`Тойрог ${Math.min(S.round||1,S.maxRound)}/${S.maxRound}`:'',S.pot?`Амралтын сан: ${M(S.pot)}`:''].filter(Boolean).join(' · ');
   $('reacts').hidden=mode!=='online'||S.over;
   const nt=$('note');if(S.note){nt.hidden=false;nt.innerHTML=`<b style="color:${S.note.k==='Аз'?'#c2187a':'#9a6a00'}">${S.note.k.toUpperCase()}</b>${esc(S.note.txt)}`}else nt.hidden=true;
-  $('players').innerHTML=S.P.map((p,k)=>`<div class="pl${k===S.cur?' cur':''}${p.out?' out':''}"><div class="h">${H(p.col,'fl')}${esc(p.name)}${mode==='online'&&p.uid===O.me?'<span class="you">та</span>':''} <span class="tag">${p.out?'дампуурсан':p.bot?'бот':''}${p.jail>=0?' · шоронд':''}${p.jc?' · хуудас '+p.jc:''}</span></div><div class="m">${M(p.money)}</div><div class="chips">${SQ.map((q,i)=>S.own[i]&&S.own[i].o===k?`<button class="chip${S.own[i].m?' m':''}" style="--g:${q.g?GR[q.g][0]:'#c9d3e6'}" aria-label="${q.n}" data-i="${i}"></button>`:'').join('')}</div></div>`).join('');
+  $('players').innerHTML=S.P.map((p,k)=>`<div class="pl${k===S.cur?' cur':''}${p.out?' out':''}"><div class="h">${H(p.col,'fl')}${esc(p.name)}${mode==='online'&&p.uid===O.me?'<span class="you">та</span>':''} <span class="tag">${p.out?'дампуурсан':p.bot?'бот':''}${p.jail>=0?' · шоронд':''}${p.jc?' · хуудас '+p.jc:''}</span></div><div class="m">${M(p.money)}</div>${!p.out&&p.mis!=null&&MIS[p.mis]?`<div class="mis">Даалгавар: ${MIS[p.mis].t} <b>+${MIS[p.mis].b}₮</b></div>`:''}${p.loan?`<div class="mis ln">Зээл ${M(p.loan.amt)} · ${p.loan.due}-р тойрогт</div>`:''}${shCount(S,k)?`<div class="mis">Хувьцаа: ${Object.keys(S.sh||{}).filter(g=>S.sh[g].includes(k)).map(g=>`<i class="sw" style="--g:${GR[g][0]}"></i>`).join('')}</div>`:''}<div class="chips">${SQ.map((q,i)=>S.own[i]&&S.own[i].o===k?`<button class="chip${S.own[i].m?' m':''}" style="--g:${q.g?GR[q.g][0]:'#c9d3e6'}" aria-label="${q.n}" data-i="${i}"></button>`:'').join('')}</div></div>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>info(+b.dataset.i));
   $('log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('');
   const d=decider(S),me=ctrl(d),p=S.P[S.cur],nm=N(S,S.cur);let msg='',bs=[];
@@ -423,25 +459,35 @@ function render(){
   else if(S.trade){const T=S.trade;msg=`<span><b>${N(S,T.from)}</b> өгнө: ${tdesc(S,T.gp,T.gm)}<br><b>${N(S,T.to)}</b> өгнө: ${tdesc(S,T.tp,T.tm)}</span>`;
     if(me)bs=[btn('Зөвшөөрөх',{t:'tacc',pi:d},'pr'),btn('Татгалзах',{t:'tdec',pi:d},'rd')];else if(ctrl(T.from))bs=[btn('Цуцлах',{t:'tdec',pi:T.from})]}
   else if(S.phase==='roll'){msg=p.jail>=0?`${nm} шоронд байна (${p.jail+1}/3)`:`Ээлж: <b>${nm}</b>${S.again?' · дахин хаяна':''}`;
-    if(me){bs=[btn('Шагай хаях',{t:'roll',pi:d},'pr')];if(p.jail>=0){bs.push(btn('50₮ төлөх',{t:'jpay',pi:d},'',p.money<50));if(p.jc)bs.push(btn('Хуудас ашиглах',{t:'jcard',pi:d}))}bs.push({l:'Солилцох',f:()=>tradeUI(d)})}}
+    if(me){bs=[btn('Шагай хаях',{t:'roll',pi:d},'pr')];if(p.jail>=0){bs.push(btn('50₮ төлөх',{t:'jpay',pi:d},'',p.money<50));if(p.jc)bs.push(btn('Хуудас ашиглах',{t:'jcard',pi:d}))}bs.push({l:'Солилцох',f:()=>tradeUI(d)},{l:'Банк',f:()=>bankUI(d)})}}
   else if(S.phase==='buy'){const q=SQ[S.buy];msg=`${nm}: ${q.n} — ${M(q.p)}`;if(me)bs=[btn(`Авах ${M(q.p)}`,{t:'buy',pi:d},'pr'),btn('Дуудлагад оруулах',{t:'decline',pi:d}),{l:'Мэдээлэл',f:()=>info(S.buy)}]}
   else if(S.phase==='auction'){const A=S.auc,q=SQ[A.i];msg=`<span>Дуудлага: <b>${q.n}</b> (${M(q.p)})<br>Үнэ: ${M(A.bid)}${A.by>=0?' · '+N(S,A.by):''} · Ээлж: ${N(S,d)}</span>`;
     if(me){const m=S.P[d].money;bs=[10,50,100].map(v=>btn('+'+v,{t:'bid',pi:d,v},v===10?'pr':'',A.bid+v>m));bs.push(btn('Өнжих',{t:'pass',pi:d}))}}
-  else if(S.phase==='debt'){msg=`${nm}: өр төлөх мөнгө хүрэхгүй (${M(p.money)}). Газар дээрээ дарж зарах/барьцаалаарай.`;if(me)bs=[btn('Төлөх',{t:'payd',pi:d},'pr',p.money<0),btn('Автоматаар',{t:'auto',pi:d}),btn('Дампуурах',{t:'bk',pi:d},'rd')]}
+  else if(S.phase==='debt'){msg=`${nm}: өр төлөх мөнгө хүрэхгүй (${M(p.money)}). Газар дээрээ дарж зарах/барьцаалаарай.`;if(me)bs=[btn('Төлөх',{t:'payd',pi:d},'pr',p.money<0),{l:'Банк',f:()=>bankUI(d)},btn('Автоматаар',{t:'auto',pi:d}),btn('Дампуурах',{t:'bk',pi:d},'rd')]}
   else if(S.phase==='naadam'){msg=me?`<b>Наадам!</b> Сум голд нь (шар хэсэгт) ирэхэд «Харвах» дар`:`${nm} Наадамд сур харваж байна…`;if(me)bs=[{arch:true}]}
-  else if(S.phase==='end'){msg=me?`${nm}: газар дээрээ дарж байшин барьж болно`:`Ээлж: <b>${nm}</b>`;if(me)bs=[btn('Ээлж дуусгах',{t:'end',pi:d},'pr'),{l:'Солилцох',f:()=>tradeUI(d)}]}
+  else if(S.phase==='end'){msg=me?`${nm}: газар дээрээ дарж байшин барьж болно`:`Ээлж: <b>${nm}</b>`;if(me)bs=[btn('Ээлж дуусгах',{t:'end',pi:d},'pr'),{l:'Солилцох',f:()=>tradeUI(d)},{l:'Банк',f:()=>bankUI(d)}]}
   if(!me&&!S.over&&d>=0&&!S.P[d].bot&&mode==='online')msg+=`<br><span class="tag">${N(S,d)}-г хүлээж байна…</span>`;
   if(mode==='online'&&!S.over&&d>=0&&!S.P[d].bot)msg+=` <span class="tag" id="tmr"></span>`;
   $('msg').innerHTML=`<span>${msg}</span>`;$('acts').innerHTML='';
   cancelAnimationFrame(archRaf);bs.forEach(o=>{if(o.arch){archUI(d);return}const b=document.createElement('button');b.textContent=o.l;if(o.c)b.className=o.c;b.disabled=!!o.dis;b.onclick=o.f||(()=>doAct(o.a));$('acts').appendChild(b)});
   if(S.over&&!$('modal').dataset.won){$('modal').dataset.won='1';win()}
-  if(!$('modal').hidden&&$('modal').dataset.i)info(+$('modal').dataset.i);
+  if(!$('modal').hidden&&$('modal').dataset.i)info(+$('modal').dataset.i);else if(!$('modal').hidden&&$('modal').dataset.bank)bankUI(+$('modal').dataset.bank);
   if(S.rev!==tRev){tRev=S.rev;tStart=Date.now()}
   clearTimeout(toutT);if(mode==='online'&&runsBots()&&!S.over&&d>=0&&!S.P[d].bot){const r=S.rev,lim=turnLim();toutT=setTimeout(()=>{if(S&&S.rev===r)doAct({t:'tout',pi:d,rev:r})},lim*1000+1500)}
   clearTimeout(botT);if(runsBots()&&d>=0&&S.P[d].bot){const r=S.rev;const rem=Math.max(0,...S.P.map((p,k)=>{const x=disp[k]===undefined?0:(p.pos-disp[k]+40)%40;return x>12?0:x}));botT=setTimeout(()=>{if(S&&S.rev===r)doAct({t:'bot',pi:d})},rem*340+(S.phase==='end'?600:1100))}}
 async function shake(v){for(let k=0;k<7;k++){drawSH([0,1,2,3].map(()=>rnd(4)),true);await new Promise(r=>setTimeout(r,90))}drawSH(v)}
 
-function info(i){const q=SQ[i],m=$('modal'),o=S&&S.own&&S.own[i];m.dataset.i=i;let h='';
+function bankUI(pi){const m=$('modal'),p=S.P[pi],can=ctrl(pi)&&mayManage(S,pi),turn=can&&S.cur===pi&&(S.phase==='roll'||S.phase==='end');m.dataset.i='';m.dataset.bank=String(pi);
+  let h=`<h2>Банк</h2><div class="sub">${esc(p.name)} · ${M(p.money)}${S.maxRound?'':` · ${S.round||1}-р тойрог`}</div><h3 class="bh">Зээл</h3>`;
+  if(p.loan)h+=`<p class="sub">Таны зээл: <b>${M(p.loan.amt)}</b>, ${p.loan.due}-р тойрогт автоматаар суутгана.</p><div class="row"><button class="pr" data-a="repay" ${can&&p.money>=p.loan.amt?'':'disabled'}>Одоо төлөх ${M(p.loan.amt)}</button></div>`;
+  else h+=`<p class="sub">500₮ хүртэл зээл аваад 3 тойргийн дараа 20% хүүтэй нь буцааж төлнө.</p><div class="row">${[100,200,300,400,500].map(v=>`<button data-a="loan" data-v="${v}" ${turn?'':'disabled'} style="flex:1 1 30%">${v}₮ → ${Math.round(v*1.2)}₮</button>`).join('')}</div>`;
+  h+=`<h3 class="bh">Хувьцаа</h3><p class="sub">Бүлэг бүрт 3 хувьцаа. Хувьцаа бүр тухайн бүлгийн газарт төлсөн түрээсийн 10%-ийг эзэмшигчид нь өгнө. Зарвал үнийн хагасыг авна.</p><table>`;
+  for(const g in GR){const L=(S.sh&&S.sh[g])||[],mine=L.filter(x=>x===pi).length,ow=grp(g).map(i=>S.own[i]?S.P[S.own[i].o].name:null).filter(Boolean);
+    h+=`<tr><td><i class="sw" style="--g:${GR[g][0]}"></i> ${GR[g][1]}<br><span class="tag">${L.length}/3 зарагдсан${mine?` · танд ${mine}`:''}</span></td><td>${M(shPrice(g))}<br><button data-a="sbuy" data-g="${g}" ${turn&&L.length<3&&p.money>=shPrice(g)?'':'disabled'} style="min-height:34px;font-size:13px">Авах</button> ${mine?`<button data-a="ssell" data-g="${g}" ${can?'':'disabled'} style="min-height:34px;font-size:13px">Зарах</button>`:''}</td></tr>`}
+  h+=`</table>${turn?'':'<p class="sub">Зээл, хувьцааг зөвхөн өөрийн ээлжээр авна.</p>'}<div class="row"><button class="pr" id="mx">Хаах</button></div>`;
+  $('mc').innerHTML=h;$('mx').onclick=closeModal;
+  $('mc').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>doAct({t:b.dataset.a,pi,v:+b.dataset.v||0,g:b.dataset.g}));m.hidden=false}
+function info(i){$('modal').dataset.bank='';const q=SQ[i],m=$('modal'),o=S&&S.own&&S.own[i];m.dataset.i=i;let h='';
   if(q.p){const ow=o?S.P[o.o]:null;
     h=`${q.g?'<div class="gb" style="--g:'+GR[q.g][0]+'"></div>':''}<h2>${q.n}</h2><div class="sub">${q.g?GR[q.g][1]+' · ':''}Үнэ ${M(q.p)} · Эзэн: ${ow?esc(ow.name):'байхгүй'}${o&&o.m?' (барьцаанд)':''}</div><table>`;
     if(q.t==='prop'){const lv=['Газар','Бүтэн бүлэгтэй','1 байшин','2 байшин','3 байшин','4 байшин','Зочид буудал'],vals=[R[i][0],R[i][0]*2,...R[i].slice(1)];
@@ -449,14 +495,14 @@ function info(i){const q=SQ[i],m=$('modal'),o=S&&S.own&&S.own[i];m.dataset.i=i;l
       h+=vals.map((v,k)=>`<tr class="${k===cur?'on':''}"><td>${lv[k]}</td><td>${M(v)}</td></tr>`).join('')+`<tr><td>Байшингийн үнэ</td><td>${M(hc(i))}</td></tr>`}
     else if(q.t==='rail')h+=[1,2,3,4].map(k=>`<tr><td>${k} буудал эзэмшвэл</td><td>${M(25*2**(k-1))}</td></tr>`).join('');
     else h+=`<tr><td>1 компани</td><td>шагай × 4</td></tr><tr><td>2 компани</td><td>шагай × 10</td></tr>`;
-    h+=`<tr><td>Барьцааны үнэ</td><td>${M(q.p/2)}</td></tr></table>`;
+    h+=`<tr><td>Барьцааны үнэ</td><td>${M(q.p/2)}</td></tr>${q.g&&S.sh&&S.sh[q.g]&&S.sh[q.g].length?`<tr><td>Хувьцаа эзэмшигчид</td><td>${S.sh[q.g].map(x=>esc(S.P[x].name)).join(', ')}</td></tr>`:''}</table>`;
     if(o&&ctrl(o.o)&&mayManage(S,o.o)){const pi=o.o;h+=`<div class="row">${q.t==='prop'?`<button data-k="b" ${canBuild(S,i,pi)?'':'disabled'}>Байшин барих ${M(hc(i))}</button><button data-k="s" ${canSell(S,i,pi)?'':'disabled'}>Байшин зарах +${M(hc(i)/2)}</button>`:''}${o.m?`<button data-k="u" ${canUnm(S,i,pi)?'':'disabled'}>Барьцаа чөлөөлөх ${M(unmCost(i))}</button>`:`<button data-k="m" ${canMort(S,i,pi)?'':'disabled'}>Барьцаалах +${M(q.p/2)}</button>`}</div>`}
   } else h=`<h2>${q.n}</h2><div class="sub">${{start:'Энд буух эсвэл давахад 200₮ авна.',jail:'Шоронд байгаа эсвэл зүгээр зочилж байна.',park:'Татвар, торгуулийн сан энд хуримтлагдана. Буусан хүн бүгдийг авна.',gojail:'Шууд шоронд орно, Эхлэлийг давсанд тооцохгүй.',chest:'Хишгийн хуудас татна.',naadam:'Наадам! Сур харваж 150₮ хүртэл шагнал аваарай.',chance:'Азын хуудас татна.',tax:`${q.amt}₮ татвар — Амралтын санд орно.`}[q.t]}</div>`;
   $('mc').innerHTML=h+`<div class="row"><button class="pr" id="mx">Хаах</button></div>`;
   $('mx').onclick=closeModal;
   $('mc').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>doAct({t:'man',pi:o.o,i,k:b.dataset.k}));
   m.hidden=false}
-function closeModal(){$('modal').hidden=true;$('modal').dataset.i=''}
+function closeModal(){$('modal').hidden=true;$('modal').dataset.i='';$('modal').dataset.bank=''}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 function win(){const p=S.P[S.winner];const rk=alive(S).concat(S.P.map((q,k)=>q.out?k:-1).filter(k=>k>=0)).map(k=>[k,S.P[k].out?0:worth(S,k)]).sort((a,b)=>b[1]-a[1]);$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>${S.byTime?'Тойрог дуусахад хамгийн их хөрөнгөтэй байлаа':'Монголын хамгийн баян хүн боллоо'} — ${M(worth(S,S.winner))}</p><div class="rank">${rk.map(([k,w],i)=>`<div><span>${i+1}. ${esc(S.P[k].name)}</span><b>${S.P[k].out?'дампуурсан':M(w)}</b></div>`).join('')}</div><button class="pr" id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()}}
 
@@ -485,7 +531,7 @@ function drawRows(){$('prows').innerHTML=rows.map((r,k)=>`<div class="prow">${H(
   $('addp').disabled=rows.length>=6;$('remp').disabled=rows.length<=2}
 $('addp').onclick=()=>{rows.push({n:BN[rows.length-1]||'Бот',b:true});drawRows()};
 $('remp').onclick=()=>{rows.pop();drawRows()};
-function newState(list,extra){const G={P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',round:1,maxRound:0,naadam:null,rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};
+function newState(list,extra){const md=shuffled(MIS.length);const G={mdeck:null,sh:{},P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',round:1,maxRound:0,naadam:null,rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};G.P.forEach(p=>{p.mis=md.shift();p.loan=null;p.fl={}});G.mdeck=md;
   log(G,'Тоглоом эхэллээ. Хүн бүр 1,500₮-тэй.');log(G,`— Ээлж: ${N(G,0)} —`);return G}
 function reset(){disp=[];lastRoll=null;closeModal();delete $('modal').dataset.won}
 $('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})),{maxRound:+$('glen').value||0});$('room').hidden=true;render();push()};
