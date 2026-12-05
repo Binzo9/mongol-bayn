@@ -296,6 +296,7 @@ let running=false,paused=false,last=0;const KEYS={};
 function loadLevel(i){const L=LEVELS[i];const base=G?(G.i===i?{...G.keep0}:{...G.keep}):{};const W=buildLevel(i);
   G={i,L,...W,has:{...base,lamp:!!(L.lamp||base.lamp)},oil:L.oil||(base.lamp?100:0),lampOn:!!L.lamp,stam:100,t:0,fear:0,chant:0,step:0,fx:0,flags:{},dead:false,won:false,keep:{...base},keep0:{...base},dlg:null};
   if(L.chant)G.has={lamp:true,p1:true,p2:true,beads:true};
+  G.p0={x:G.p.x,z:G.p.z,a:G.p.a};if(NET)for(const id in NET.peers)NET.peers[id].av=null;
   G.seen=new Set();$('mapB').hidden=!L.mapOn;$('mapV').classList.remove('on');
   $('lampB').hidden=!G.has.lamp}
 const cellSolid=(x,z)=>{const cx=Math.floor(x/C),cz=Math.floor(z/C);const r=G.map[cz];if(!r)return true;const c=r[cx];return c===undefined||SOLIDCH.includes(c)||(G.L.out&&c==='#')};
@@ -312,7 +313,7 @@ function showDlg(){const d=G.dlg;if(!d){$('dlg').classList.remove('on');return}c
 function nextDlg(){const d=G.dlg;if(!d)return;d.k++;if(d.k>=d.lines.length){G.dlg=null;$('dlg').classList.remove('on');d.end&&d.end()}else showDlg()}
 /* ================= update ================= */
 const stick={id:null,ox:0,oy:0,x:0,y:0},look={id:null,lx:0,ly:0};let runHeld=false,lookDX=0,lookDY=0,near=null;
-function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;
+function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;if(NET)netAvatars(dt);
   let fwd=0,strafe=0,turn=0;
   if(KEYS.KeyW||KEYS.ArrowUp)fwd+=1;if(KEYS.KeyS||KEYS.ArrowDown)fwd-=1;if(KEYS.KeyA||KEYS.ArrowLeft)turn-=1;if(KEYS.KeyD||KEYS.ArrowRight)turn+=1;if(KEYS.KeyQ)strafe-=1;if(KEYS.KeyE)strafe+=1;
   if(stick.id!==null){const dx=(stick.x-stick.ox)/50,dy=(stick.y-stick.oy)/50;fwd+=Math.max(-1,Math.min(1,-dy));strafe+=Math.max(-1,Math.min(1,dx))*.85}
@@ -331,20 +332,22 @@ function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;
   if(L.chant&&G.chant>0&&G.ghosts.length<3&&G.t>(G.nextSpawn||0)){const sp=[[1,10],[15,10],[8,11]][G.ghosts.length];spawnGhost(sp[0],sp[1],1.5,'chase');G.nextSpawn=G.t+7;tone(70,1.4,.2,'sawtooth',40)}
   let nearG=99;
   const safe=G.ents.some(e=>e.k==='brazier'&&e.lit&&Math.hypot(e.x-p.x,e.z-p.z)<4.5);
-  for(const g of G.ghosts){const d=Math.hypot(p.x-g.x,p.z-g.z);nearG=Math.min(nearG,d);g.t-=dt;
+  if(G.inv>0)G.inv-=dt;
+  if(NET&&!netHost()){for(const g of G.ghosts){if(g.nx!==undefined){const k=Math.min(1,dt*8);g.x+=(g.nx-g.x)*k;g.z+=(g.nz-g.z)*k}const d=Math.hypot(p.x-g.x,p.z-g.z);nearG=Math.min(nearG,d);g.m.visible=true;g.m.position.set(g.x,.12+Math.sin(G.t*1.5+g.x)*.1,g.z);g.m.rotation.y=Math.atan2(p.x-g.x,p.z-g.z);ghostAnim(g,d,g.st==='chase');if(d<.8&&!G.dead&&!safe&&!(G.inv>0))return die()}}
+  else for(const g of G.ghosts){const d=Math.hypot(p.x-g.x,p.z-g.z);nearG=Math.min(nearG,d);g.t-=dt;const tp=NET?netTarget(g):p,td=Math.hypot(tp.x-g.x,tp.z-g.z);
     if(g.statue){v3.set(g.x,1.6,g.z).project(cam);g.seen=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1&&d<(G.lampOn?18:7)&&los(p.x,p.z,g.x,g.z);if(g.seen&&g.wasMoving&&d<10){tone(55,.3,.18,'square',40);G.fx=Math.max(G.fx,.4)}g.wasMoving=!g.seen}
-    const sees=d<(G.lampOn?16:6)&&los(g.x,g.z,p.x,p.z);
-    if(sees||L.chant)g.st='chase';else if(g.st==='chase'&&d>20)g.st='wander';
+    const sees=td<(tp.lamp??G.lampOn?16:6)&&los(g.x,g.z,tp.x,tp.z);
+    if(sees||L.chant)g.st='chase';else if(g.st==='chase'&&td>20)g.st='wander';
     let tx,tz;
-    if(g.st==='chase'){if(g.t<=0||!g.path){g.path=bfs(Math.floor(g.x/C),Math.floor(g.z/C),Math.floor(p.x/C),Math.floor(p.z/C));g.t=.4}}
+    if(g.st==='chase'){if(g.t<=0||!g.path){g.path=bfs(Math.floor(g.x/C),Math.floor(g.z/C),Math.floor(tp.x/C),Math.floor(tp.z/C));g.t=.4}}
     else if(g.t<=0||!g.path||!g.path.length){let c;for(let k=0;k<20;k++){const x=Math.floor(Math.random()*G.Wm),y=Math.floor(Math.random()*G.Hm);if(!cellSolid(x*C+1,y*C+1)){c=[x,y];break}}g.path=c?bfs(Math.floor(g.x/C),Math.floor(g.z/C),c[0],c[1]):null;g.t=6}
     if(g.path&&g.path.length){const[cx,cy]=g.path[0];tx=cx*C+C/2;tz=cy*C+C/2;if(Math.hypot(tx-g.x,tz-g.z)<.3)g.path.shift()}
-    if(g.st==='chase'&&d<2.4&&los(g.x,g.z,p.x,p.z)){tx=p.x;tz=p.z}
+    if(g.st==='chase'&&td<2.4&&los(g.x,g.z,tp.x,tp.z)){tx=tp.x;tz=tp.z}
     let spd=g.spd*(g.st==='chase'?1:.5);if(g.statue&&g.seen)spd=0;if(safe&&d<7)spd=-1.6;
     if(G.lampOn&&d<6.4&&L.chant)spd=-1.8;else if(G.lampOn&&d<4.4)spd*=.6;
     if(tx!==undefined){const a=Math.atan2(tz-g.z,tx-g.x);move(g,Math.cos(a)*spd*dt,Math.sin(a)*spd*dt,.25)}
     if(!(g.statue&&g.seen)){g.m.position.set(g.x,.12+Math.sin(G.t*1.5+g.x)*.1,g.z);g.m.rotation.y=Math.atan2(p.x-g.x,p.z-g.z);ghostAnim(g,d,g.st==='chase')}else g.m.visible=true;
-    if(d<.8&&!G.dead&&!safe)return die()}
+    if(d<.8&&!G.dead&&!safe&&!(G.inv>0))return die()}
   G.fear=Math.max(0,Math.min(1,G.fear+((nearG<12?1:-1)*dt*.6)));
   if(nearG<10&&G.t>(G.hb||0)){G.hb=G.t+(nearG<5?.5:.9);tone(48,.18,.35);setTimeout(()=>tone(44,.16,.28),180)}
   if(L.chant){const d=dc(G,8,1);if(d<1.9){if(!G.chant){say('Чичирсэн гараар судраа нээв... «Ом тарэ...»');G.nextSpawn=G.t+3}G.chant=Math.min(100,G.chant+dt*100/32);if(Math.floor(G.t*10)%30===0)chantTone()}else if(G.chant>0&&G.chant<100)G.chant=Math.max(1,G.chant-dt*4)}
@@ -357,11 +360,11 @@ function survTick(dt){const p=G.p,n=G.ghosts.length;
   if(G.t>(G.nextOil??20)){const live=G.ents.filter(e=>e.k==='item'&&!e.got).length;if(live<3){const cells=[];G.map.forEach((r,z)=>r.forEach((c,x)=>{if(c==='.'&&Math.hypot(x*C+1-p.x,z*C+1-p.z)>10)cells.push([x,z])}));const c=cells[Math.floor(Math.random()*cells.length)];if(c){const wx=c[0]*C+1,wz=c[1]*C+1,m=itemM('oil');m.position.set(wx,0,wz);scene.add(m);G.ents.push({x:wx,z:wz,k:'item',item:'oil',m,bob:Math.random()*6})}}G.nextOil=G.t+18}
   const m=Math.floor(G.t/60);if(m>(G.lastMin||0)){G.lastMin=m;toast&&say(m+' минут тэслээ.')}}
 function interact(){if(G.dlg)return nextDlg();if(!near)return;const e=near;
-  if(e.k==='npc'){e.m.rotation.y=Math.atan2(G.p.x-e.x,G.p.z-e.z);if(!G.flags.talked)startDlg(NPCLINES,()=>{G.flags.talked=true;G.has.lamp=true;G.keep.lamp=true;G.lampOn=true;G.oil=100;$('lampB').hidden=false;pick();toast('Зул авлаа','Дэнлүү товчоор асааж, унтраана')});else startDlg([['Сахиул өвгөн','Хурдал. Шөнө урт биш.']])}
-  else if(e.k==='brazier'){if(G.oil<8){say('Зулын тос хүрэхгүй байна.');return}G.oil-=8;e.lit=true;const u=e.m.userData;u.f.visible=u.sp.visible=true;u.l.intensity=1.4;tone(330,.5,.12);nz(.4,1200,.08);const n=G.ents.filter(x=>x.k==='brazier'&&x.lit).length;say(n<4?`Зул асав (${n}/4). Гэрэлд нь сүнс ойртож чадахгүй.`:'Бүх зул асав. Хонгилын гарц нээгдлээ.')}
-  else if(e.k==='bell'){e.rung=true;bell();G.fx=.6;e.m.userData.swing=1;const n=G.ents.filter(x=>x.k==='bell'&&x.rung).length;say(n<3?`Хонх дуугарлаа (${n}/3)... хэн нэгэн сэрлээ.`:'Гурав дахь хонх. Тэд бүгд дуган руу явж байна. Яар!');
+  if(e.k==='npc'){e.m.rotation.y=Math.atan2(G.p.x-e.x,G.p.z-e.z);if(!G.flags.talked)startDlg(NPCLINES,()=>{G.flags.talked=true;netEnt(e);G.has.lamp=true;G.keep.lamp=true;G.lampOn=true;G.oil=100;$('lampB').hidden=false;pick();toast('Зул авлаа','Дэнлүү товчоор асааж, унтраана')});else startDlg([['Сахиул өвгөн','Хурдал. Шөнө урт биш.']])}
+  else if(e.k==='brazier'){if(G.oil<8){say('Зулын тос хүрэхгүй байна.');return}G.oil-=8;e.lit=true;netEnt(e);const u=e.m.userData;u.f.visible=u.sp.visible=true;u.l.intensity=1.4;tone(330,.5,.12);nz(.4,1200,.08);const n=G.ents.filter(x=>x.k==='brazier'&&x.lit).length;say(n<4?`Зул асав (${n}/4). Гэрэлд нь сүнс ойртож чадахгүй.`:'Бүх зул асав. Хонгилын гарц нээгдлээ.')}
+  else if(e.k==='bell'){e.rung=true;netEnt(e);bell();G.fx=.6;e.m.userData.swing=1;const n=G.ents.filter(x=>x.k==='bell'&&x.rung).length;say(n<3?`Хонх дуугарлаа (${n}/3)... хэн нэгэн сэрлээ.`:'Гурав дахь хонх. Тэд бүгд дуган руу явж байна. Яар!');
     const far=[[1,13],[17,13],[1,1],[17,1]].sort((a,b)=>Math.hypot(b[0]*C-G.p.x,b[1]*C-G.p.z)-Math.hypot(a[0]*C-G.p.x,a[1]*C-G.p.z))[0];spawnGhost(far[0],far[1],1.7,'wander');setTimeout(()=>tone(70,1.4,.2,'sawtooth',40),600)}
-  else if(e.k==='item'){e.got=true;scene.remove(e.m);pick();
+  else if(e.k==='item'){e.got=true;scene.remove(e.m);pick();netEnt(e);
     if(e.item==='oil'){G.oil=Math.min(100,G.oil+45);say('Зулын тос олдлоо. +45')}
     else{G.has[e.item]=true;G.keep[e.item]=true;
       if(e.item==='p1')say('«Ногоон Дарь эхийн магтаал» — эхний хуудас.');
@@ -420,11 +423,13 @@ function startLevel(i,fresh){if(fresh)G=null;resetTouch();$('dlg').classList.rem
   if(i>0)setTimeout(()=>toast('Явц хадгалагдлаа',`${i+1}-р хэсэгт хүрлээ`),1200);if(LEVELS[i].mapOn)setTimeout(()=>{if(G&&G.i===i&&running)toast('Зоорийн зураг олдлоо','«Зураг» товч · M')},5200);
   const lines=LEVELS[i].lines||[];
   lines.forEach((t,k)=>setTimeout(()=>{if(G&&G.i===i&&running&&!G.dlg)say(t)},1800+k*3600));if(i===2)setTimeout(()=>{if(G&&G.i===2&&running)bell()},6000)}
-function win(){snap();G.won=true;running=false;const i=G.i;const un=ls.get('hk4_lv',1);if(i+2>un)ls.set('hk4_lv',Math.min(NCH,i+2));if(i===NCH-1)return ending();
-  bell();const n=i+1;showOv(`<div class="card"><div class="t" style="color:#bdbbc4;letter-spacing:.2em;font-size:12px">${n}-Р ХЭСЭГ ДУУСЛАА</div><div class="title t" style="font-size:40px;margin:10px 0">${LEVELS[i].name}</div><p style="color:#bdbbc4">Бичлэгийн хугацаа: ${fmt(G.t)}</p><div class="menu" style="margin-top:20px"><button class="mi t" id="nx">${n+1}-р хэсэг · ${LEVELS[n].name}<small>${LEVELS[n].sub}</small></button><button class="mi" id="sh">Зураг гаргаж хуваалцах<small>Usions-д нийтлэх</small></button><button class="mi" id="mm">Цэс</button></div></div>`);
-  $('nx').onclick=()=>startLevel(n);$('sh').onclick=()=>{const h=$('ov').innerHTML,re=()=>{$('ov').innerHTML=h;$('nx').onclick=()=>startLevel(n);$('sh').onclick=()=>showCard(n+'/'+NCH,LEVELS[i].name+' хэсгийг давлаа',re);$('mm').onclick=menu};showCard(n+'/'+NCH,LEVELS[i].name+' хэсгийг давлаа',re)};$('mm').onclick=menu}
+function win(net){if(NET&&!net)netSend({t:'win',lv:G.i});snap();G.won=true;running=false;const i=G.i;const un=ls.get('hk4_lv',1);if(i+2>un)ls.set('hk4_lv',Math.min(NCH,i+2));if(i===NCH-1)return ending();
+  bell();const n=i+1;showOv(`<div class="card"><div class="t" style="color:#bdbbc4;letter-spacing:.2em;font-size:12px">${n}-Р ХЭСЭГ ДУУСЛАА</div><div class="title t" style="font-size:40px;margin:10px 0">${LEVELS[i].name}</div><p style="color:#bdbbc4">Бичлэгийн хугацаа: ${fmt(G.t)}</p><div class="menu" style="margin-top:20px">${NET&&!netHost()?`<button class="mi t" id="nx" disabled>Хост дараагийн хэсгийг эхлүүлэхийг хүлээж байна…<small>${n+1}-р хэсэг · ${LEVELS[n].name}</small></button>`:`<button class="mi t" id="nx">${n+1}-р хэсэг · ${LEVELS[n].name}<small>${NET?'Бүгдийг хамт эхлүүлнэ':LEVELS[n].sub}</small></button>`}<button class="mi" id="sh">Зураг гаргаж хуваалцах<small>Usions-д нийтлэх</small></button><button class="mi" id="mm">Цэс</button></div></div>`);
+  $('nx').onclick=()=>{if(NET)netSend({t:'lv',lv:n});startLevel(n)};$('sh').onclick=()=>{const h=$('ov').innerHTML,re=()=>{$('ov').innerHTML=h;$('nx').onclick=()=>startLevel(n);$('sh').onclick=()=>showCard(n+'/'+NCH,LEVELS[i].name+' хэсгийг давлаа',re);$('mm').onclick=menu};showCard(n+'/'+NCH,LEVELS[i].name+' хэсгийг давлаа',re)};$('mm').onclick=menu}
 const FACE=`<svg viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="fg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#b8c0cc"/><stop offset="1" stop-color="#3a414e"/></radialGradient><radialGradient id="ey" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff3a2a"/><stop offset="1" stop-color="#ff000000"/></radialGradient></defs><g transform="rotate(14 100 120)"><path d="M20 260q4-120 80-150 76 30 80 150z" fill="#4a1010"/><path d="M60 250l20-90M140 250l-18-92" stroke="#2a0606" stroke-width="6"/><ellipse cx="100" cy="92" rx="46" ry="74" fill="url(#fg)"/><ellipse cx="80" cy="78" rx="14" ry="11" fill="#000"/><ellipse cx="120" cy="78" rx="14" ry="11" fill="#000"/><circle cx="80" cy="78" r="12" fill="url(#ey)"/><circle cx="120" cy="78" r="12" fill="url(#ey)"/><path d="M88 112q12-6 24 0l-4 60q-8 6-16 0z" fill="#000"/><path d="M72 40q28-14 56 0" stroke="#5a6070" stroke-width="3" fill="none"/></g></svg>`;
-function die(){snap();G.dead=true;running=false;if(G.L.surv)return dieSurv();const s=$('scare');s.innerHTML=FACE;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');sting();try{navigator.vibrate&&navigator.vibrate([100,50,200])}catch(e){}
+function coopDown(){const s=$('scare');s.innerHTML=FACE;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');sting();try{navigator.vibrate&&navigator.vibrate([100,50,200])}catch(e){}setTimeout(()=>s.classList.remove('on'),900);
+  G.p.x=G.p0.x;G.p.z=G.p0.z;G.p.a=G.p0.a;G.inv=4;G.fx=1;say('Харанхуй намайг чирээд явлаа... Эхэнд нь сэрлээ.');netSend({t:'down'})}
+function die(){if(NET&&!G.L.surv)return coopDown();snap();G.dead=true;running=false;if(G.L.surv)return dieSurv();const s=$('scare');s.innerHTML=FACE;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');sting();try{navigator.vibrate&&navigator.vibrate([100,50,200])}catch(e){}
   setTimeout(()=>{s.classList.remove('on');showOv(`<div class="card"><div class="big t">БИЧЛЭГ ТАСАРЛАА</div><p style="color:#bdbbc4">${G.i+1}-р хэсэг · ${LEVELS[G.i].name}</p><p style="color:#8b8a92;font-size:13px">Зөвлөгөө: сүнс дэнлүүний гэрлийг холоос хардаг. Харанхуйд нуугдаж, тосоо хэмнээрэй.${G.L.chant?' Уншлагын үеэр ойртсон сүнс рүү дэнлүүгээ асааж түлх.':''}${G.ghosts.some(x=>x.statue)?' Номын сангийн сүнсийг харж байхад хөдөлдөггүй — нүдээ бүү салга, ухарч яв.':''}${G.ents.some(x=>x.k==='brazier')?' Асаасан зулын дэргэд сүнс ойртож чадахгүй.':''}</p><div class="menu" style="margin-top:20px"><button class="mi t" id="rt">Дахин оролдох</button><button class="mi" id="mm">Цэс</button></div></div>`);$('rt').onclick=()=>startLevel(G.i);$('mm').onclick=menu},1000)}
 let SHOT=null;
 function snap(){try{render()}catch(e){}try{const g=R.domElement,c=document.createElement('canvas');c.width=g.width;c.height=g.height;c.getContext('2d').drawImage(g,0,0);SHOT=c}catch(e){SHOT=null}}
@@ -455,10 +460,11 @@ function dieSurv(){const t=G.t,best=ls.get('hk4_best',0),nb=t>best;if(nb)ls.set(
 function showOv(h){$('hud').hidden=true;$('mapV').classList.remove('on');$('stick').style.display='none';const o=$('ov');o.innerHTML=h;o.hidden=false;o.onclick=null;o.style.background=''}
 function cards(lines,done){let k=0;const show=()=>{if(k>=lines.length)return done();showOv(`<div class="card"><div class="intro t">${lines[k]}</div></div><div class="tap">Үргэлжлүүлэхийн тулд дарна уу</div>`);setTimeout(()=>{$('ov').onclick=()=>{k++;audio();show()}},250)};show()}
 function ending(){bell();cards(['Сүүлчийн үг дуусахад бүх зул нэгэн зэрэг асав.','Ламын дүрс эрихийг аваад толгой бөхийлгөв.<br><br><i>«Баярлалаа, буянтан минь. Одоо бид амарна.»</i>','Үүр цайхад хашаанд гал унтарсан байв.<br>Сахиул өвгөн алга.','Хожим тосгоны настан хэлсэн:<br><i>«Тэр хийдийн сүүлчийн сахиул 1937 онд өнгөрсөн юм даа.»</i>','<span style="color:#e8a33d">ТӨГСГӨЛ</span><br><br>Бичлэг энд дуусна.'],()=>{ls.set('hk4_done',true);menu()})}
-function menu(){running=false;paused=false;const un=ls.get('hk4_lv',1),done=ls.get('hk4_done',false);
+function menu(){netLeave();running=false;paused=false;const un=ls.get('hk4_lv',1),done=ls.get('hk4_done',false);
   showOv(`<div class="card"><div class="title t">ХАР ХАДНЫ<br>ХИЙД</div><div class="tag t">Монгол аймшгийн бичлэг</div><div class="menu">
   <button class="mi t" id="play">${un>1?'Үргэлжлүүлэх':'Тоглох'}<small>${un>1?`${un}-р хэсэг · ${LEVELS[un-1].name}`:'Шуурганы шөнө эхэлнэ'}</small></button>
   <button class="mi" id="lvls">Хэсгүүд<small>${un}/${NCH} нээгдсэн${done?' · дууссан':''}</small></button>
+  <button class="mi t" id="coop">Найзтайгаа тоглох<small>Онлайн өрөө · 2–6 хүн</small></button>
   <button class="mi t" id="surv">Шөнийн харуул<small>Хязгааргүй горим · амжилт ${fmt(ls.get('hk4_best',0))}</small></button>
   <button class="mi" id="xtra">Нэмэлт түүх: Хөргөгч<small>Гэр хорооллын нэгэн шөнө</small></button>
   <button class="mi" id="inv">Найзаа урих<small>Холбоос илгээх</small></button>
@@ -467,8 +473,71 @@ function menu(){running=false;paused=false;const un=ls.get('hk4_lv',1),done=ls.g
   $('play').onclick=()=>{audio();if(un>1)startLevel(un-1,true);else cards(['2003 оны 12-р сарын 14','Өвөрхангай аймаг,<br>Хар хадны хийд','1937 оноос хойш<br>хэн ч ном уншаагүй хийд','Тэр шөнө бүх зүйл эхэлсэн.'],()=>startLevel(0,true))};
   $('lvls').onclick=()=>{showOv(`<div class="card"><div class="title t" style="font-size:34px;margin-bottom:16px">Хэсгүүд</div><div class="menu">${LEVELS.slice(0,NCH).map((L,i)=>`<button class="mi" data-l="${i}" ${i<un?'':'disabled'}>${i+1}. ${L.name}<small>${i<un?L.sub:'Түгжээтэй'}</small></button>`).join('')}<button class="mi" id="bk">← Буцах</button></div></div>`);document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{audio();startLevel(+b.dataset.l,true)});$('bk').onclick=menu};
   $('snd').onclick=()=>{setSound(!soundOn);menu()};
+  $('coop').onclick=()=>{audio();coopMenu()};
   $('surv').onclick=()=>{audio();startLevel(NCH,true)};$('xtra').onclick=()=>{location.href='https://binzo9.github.io/mongol-bayn/hurgugch/'};$('inv').onclick=()=>share('Монгол аймшгийн тоглоом — Хар хадны хийд. Чихэвчтэй, харанхуйд тогло.');
   $('help').onclick=()=>{showOv(`<div class="card" style="text-align:left"><div class="title t" style="font-size:30px;margin-bottom:14px;text-align:center">Удирдлага</div><p><b>Нэг хуруу:</b> зүүн доод талын джойстикоор алхана (дээш — урагш, хажуу — хажуу тийш).<br><b>Нөгөө хуруу:</b> дэлгэцийн бусад хэсэгт чирж эргэн, дээш доош харна. Хоёуланг нь зэрэг хийж болно.</p><p><b>Гүйх</b> — дарж байх. <b>Дэнлүү</b> — асаах, унтраах. <b>▶</b> — ярих, эд зүйл авах. <b>Зураг</b> — зоорийн газрын зураг (M).</p><p>Компьютер: W A S D / сумнууд, Shift гүйх, F дэнлүү, Space ▶.</p><p style="color:#bdbbc4">Дэнлүү асаалттай бол хол харна, гэхдээ сүнс таныг холоос анзаарна. Тос хязгаартай.</p><div class="menu"><button class="mi" id="bk">← Буцах</button></div></div>`);$('bk').onclick=menu}}
+
+/* ================= онлайн хамтын горим (нийтийн MQTT) ================= */
+let NET=null;const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const myName=()=>ls.get('hk4_name','')||('Тоглогч'+Math.floor(Math.random()*90+10));
+function loadMqtt(){return window.mqtt?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+async function netJoin(code){netLeave();await loadMqtt();const id=Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6),topic='hkhiid/v1/'+code;
+  const N={code,id,topic,peers:{},live:[],seen:new Set(),clients:[],name:myName()};NET=N;
+  const onMsg=(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!m||m.f===N.id||NET!==N)return;if(N.seen.has(m.m))return;N.seen.add(m.m);if(N.seen.size>600)N.seen=new Set([...N.seen].slice(-300));netRecv(m)};
+  ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'].forEach(url=>{let c;try{c=mqtt.connect(url,{clientId:'hk_'+Math.random().toString(36).slice(2,12),reconnectPeriod:3000,connectTimeout:9000,clean:true})}catch(e){return}N.clients.push(c);
+    c.on('connect',()=>{if(!N.live.includes(c))N.live.push(c);c.subscribe(topic,{qos:0})});c.on('close',()=>{const i=N.live.indexOf(c);if(i>=0)N.live.splice(i,1)});c.on('error',()=>{});c.on('message',onMsg)});
+  N.iv=setInterval(()=>{if(NET!==N)return;const st={t:'st',n:N.name,lv:G&&running?G.i:(G&&(G.won||G.dead)?G.i:-1),pl:!!(G&&(running||G.won)),un:ls.get('hk4_lv',1)};if(G&&running){st.x=+G.p.x.toFixed(2);st.z=+G.p.z.toFixed(2);st.a=+G.p.a.toFixed(2);st.l=G.lampOn?1:0}netSend(st);
+    if(netHost()&&G&&running&&!G.L.surv)netSend({t:'gh',lv:G.i,g:G.ghosts.map(g=>[+g.x.toFixed(2),+g.z.toFixed(2),g.st==='chase'?1:0])});
+    const now=Date.now();for(const k in N.peers)if(now-N.peers[k].t>7000){const p=N.peers[k];if(p.av&&p.av.parent)p.av.parent.remove(p.av);delete N.peers[k];if(running)say(p.n+' гарлаа.')}},150);
+  return N}
+function netSend(m){const N=NET;if(!N)return;m.f=N.id;m.m=N.id+Math.random().toString(36).slice(2,8);const s=JSON.stringify(m);N.live.forEach(c=>{try{c.publish(N.topic,s,{qos:0})}catch(e){}})}
+function netLeave(){const N=NET;if(!N)return;NET=null;clearInterval(N.iv);N.clients.forEach(c=>{try{c.end(true)}catch(e){}})}
+function netHost(){const N=NET;if(!N)return true;let h=N.id;for(const k in N.peers)if(k<h)h=k;return h===N.id}
+function netTarget(g){let best={x:G.p.x,z:G.p.z,lamp:G.lampOn},bd=G.inv>0?1e9:Math.hypot(G.p.x-g.x,G.p.z-g.z);for(const k in NET.peers){const p=NET.peers[k];if(p.lv!==G.i||p.x===undefined||Date.now()-(p.downT||0)<4000)continue;const d=Math.hypot(p.x-g.x,p.z-g.z);if(d<bd){bd=d;best={x:p.x,z:p.z,lamp:!!p.l}}}return best}
+function netRecv(m){const N=NET,now=Date.now();let p=N.peers[m.f];
+  if(!p){if(m.t!=='st')return;p=N.peers[m.f]={n:m.n,t:now};if(running)say(m.n+' нэгдлээ.');}
+  p.t=now;
+  if(m.t==='st'){Object.assign(p,{n:m.n,lv:m.lv,pl:m.pl,un:m.un});if(m.x!==undefined){p.x=m.x;p.z=m.z;p.a=m.a;p.l=m.l}
+    if(!running&&N.lobby&&m.pl&&m.lv>=0&&m.lv<NCH){let h=N.id;for(const k in N.peers)if(k<h)h=k;if(h===m.f){N.lobby=false;audio();startLevel(m.lv,true)}}}
+  else if(m.t==='gh'){if(netHost()||!G||!running||m.lv!==G.i)return;while(G.ghosts.length<m.g.length){const q=m.g[G.ghosts.length];spawnGhost(Math.floor(q[0]/C),Math.floor(q[1]/C),1.5,'wander')}
+    while(G.ghosts.length>m.g.length){const g=G.ghosts.pop();scene.remove(g.m)}m.g.forEach((q,i)=>{const g=G.ghosts[i];g.nx=q[0];g.nz=q[1];g.st=q[2]?'chase':'wander'})}
+  else if(m.t==='ent'){if(G&&m.lv===G.i)applyEnt(m.i,p.n)}
+  else if(m.t==='win'){if(G&&running&&m.lv===G.i){say(p.n+' гарцад хүрлээ!');win(true)}}
+  else if(m.t==='lv'){N.lobby=false;if(!G||G.i!==m.lv||!running){audio();startLevel(m.lv,!G)}}
+  else if(m.t==='down'){p.downT=now;if(running)say(p.n+'-г сүнс барьлаа!')}}
+function netEnt(e){if(!NET||!G)return;netSend({t:'ent',lv:G.i,i:G.ents.indexOf(e)})}
+function applyEnt(i,who){const e=G.ents[i];if(!e)return;
+  if(e.k==='item'&&!e.got){e.got=true;scene.remove(e.m);if(e.item!=='oil'){G.has[e.item]=true;G.keep[e.item]=true;toast(who+' олов',{p1:'Судрын эхний хуудас',p2:'Судрын сүүлчийн хуудас',beads:'Багшийн эрих',diary:'Тэмдэглэл',lamp:'Зул'}[e.item]||'Эд зүйл')}}
+  else if(e.k==='brazier'&&!e.lit){e.lit=true;const u=e.m.userData;u.f.visible=u.sp.visible=true;u.l.intensity=1.4;tone(330,.5,.12);say(who+' зул асаалаа.')}
+  else if(e.k==='bell'&&!e.rung){e.rung=true;bell();e.m.userData.swing=1;say(who+' хонх цохилоо.')}
+  else if(e.k==='npc'&&!G.flags.talked){G.flags.talked=true;G.has.lamp=true;G.keep.lamp=true;if(!G.lampOn){G.lampOn=true;G.oil=Math.max(G.oil,100)}$('lampB').hidden=false;toast('Зул авлаа',who+' өвгөнтэй ярилаа')}}
+function nameTag(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='600 34px "Pixelify Sans",monospace';x.textAlign='center';x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,8,256,48);x.fillStyle='#e8a33d';x.fillText(t,128,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);return sp}
+function avatarM(name){const g=new THREE.Group();const coat=new THREE.MeshLambertMaterial({color:0x3a4a6a});const body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,1.2,8),coat);body.position.y=.95;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),new THREE.MeshLambertMaterial({color:0xc89a72}));head.position.y=1.72;g.add(head);const hat=new THREE.Mesh(new THREE.ConeGeometry(.24,.3,8),new THREE.MeshLambertMaterial({color:0x8a2a1a}));hat.position.y=1.92;g.add(hat);
+  [-1,1].forEach(sd=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.5,6),new THREE.MeshLambertMaterial({color:0x2a2020}));l.position.set(sd*.12,.25,0);g.add(l)});
+  const lm=new THREE.Mesh(new THREE.SphereGeometry(.08,6,6),new THREE.MeshBasicMaterial({color:0xffc060}));lm.position.set(.32,1.1,.25);g.add(lm);const li=new THREE.PointLight(0xffb060,0,9,1.5);li.position.set(.32,1.2,.3);g.add(li);g.userData={lm,li};
+  const tag=nameTag(name);tag.position.y=2.45;g.add(tag);return g}
+function netAvatars(dt){for(const k in NET.peers){const p=NET.peers[k];const here=p.lv===G.i&&p.x!==undefined;if(!here){if(p.av)p.av.visible=false;continue}
+  if(!p.av||p.av.parent!==scene){p.av=avatarM(p.n);p.av.position.set(p.x,0,p.z);scene.add(p.av)}p.av.visible=true;const k2=Math.min(1,dt*10);p.av.position.x+=(p.x-p.av.position.x)*k2;p.av.position.z+=(p.z-p.av.position.z)*k2;p.av.rotation.y=-p.a-Math.PI/2;
+  p.av.userData.lm.visible=!!p.l;p.av.userData.li.intensity=p.l?1.3:0}}
+function coopMenu(){showOv(`<div class="card"><div class="title t" style="font-size:32px;margin-bottom:12px">Найзтайгаа</div><p style="color:#bdbbc4;font-size:14px">Нэг өрөөнд 2–6 хүн хамт тоглоно. Эд зүйл, зул, хонх бүгдэд хамтдаа тоологдоно. Сүнс барьвал эхэнд нь сэрнэ.</p>
+  <input id="nm" maxlength="12" placeholder="Нэрээ бич" value="${(ls.get('hk4_name','')||'').replace(/"/g,'')}" style="width:100%;box-sizing:border-box;font:600 16px 'Pixelify Sans',monospace;padding:12px;background:#120e16;color:#f2eee4;border:1px solid #4a3a5a;margin:8px 0">
+  <div class="menu"><button class="mi t" id="cr">Өрөө үүсгэх<small>Код гарна, найздаа илгээ</small></button>
+  <div style="display:flex;gap:8px"><input id="cc" maxlength="4" placeholder="КОД" style="flex:1;min-width:0;font:700 22px 'Pixelify Sans',monospace;letter-spacing:.3em;text-transform:uppercase;padding:10px;background:#120e16;color:#f2eee4;border:1px solid #4a3a5a"><button class="mi t" id="jn" style="width:auto;padding:0 18px">Нэгдэх</button></div>
+  <button class="mi" id="bk">← Буцах</button></div><p id="ns" style="color:#e8a33d;font-size:13px;min-height:18px"></p></div>`);
+  const nm=()=>{const v=$('nm').value.trim().slice(0,12);if(v)ls.set('hk4_name',v);return v};
+  $('cr').onclick=async()=>{if(!nm()){$('ns').textContent='Эхлээд нэрээ бичнэ үү.';return}let c='';for(let i=0;i<4;i++)c+=CODEC[Math.floor(Math.random()*CODEC.length)];$('ns').textContent='Сервертэй холбогдож байна…';try{await netJoin(c);lobby()}catch(e){$('ns').textContent='Онлайн сервертэй холбогдож чадсангүй.'}};
+  $('jn').onclick=async()=>{if(!nm()){$('ns').textContent='Эхлээд нэрээ бичнэ үү.';return}const c=$('cc').value.trim().toUpperCase();if(c.length!==4){$('ns').textContent='4 үсэгтэй код оруулна уу.';return}$('ns').textContent='Сервертэй холбогдож байна…';try{await netJoin(c);lobby()}catch(e){$('ns').textContent='Онлайн сервертэй холбогдож чадсангүй.'}};
+  $('bk').onclick=menu}
+function lobby(){const N=NET;if(!N)return menu();N.lobby=true;
+  const draw=()=>{if(NET!==N||!N.lobby)return;const host=netHost(),ps=[{n:N.name+' (чи)',id:N.id},...Object.entries(N.peers).map(([id,p])=>({n:p.n,id}))].sort((a,b)=>a.id<b.id?-1:1);const un=ls.get('hk4_lv',1);
+    showOv(`<div class="card"><div class="t" style="color:#bdbbc4;letter-spacing:.2em;font-size:12px">ӨРӨӨНИЙ КОД</div><div class="title t" style="font-size:56px;letter-spacing:.2em;margin:6px 0">${N.code}</div>
+    <div class="menu"><button class="mi" id="cp">Кодыг хуулах<small>Найздаа илгээ · тэд «Нэгдэх» дээр оруулна</small></button></div>
+    <p style="color:#8b8a92;font-size:13px;margin:12px 0 4px">${N.live.length?`Тоглогчид (${ps.length}/6)`:'Сервертэй холбогдож байна…'}</p><div style="text-align:left;margin-bottom:12px">${ps.map((p,i)=>`<div style="padding:6px 10px;border-bottom:1px solid #2a2230">${i===0?'★ ':'· '}${p.n.replace(/</g,'')}${i===0?' <small style="color:#e8a33d">хост</small>':''}</div>`).join('')}</div>
+    <div class="menu">${host?LEVELS.slice(0,NCH).map((L,i)=>i<un?`<button class="mi t" data-s="${i}">${i+1}. ${L.name}<small>${ps.length<2?'Ганцаараа эхлэх':'Бүгдийг эхлүүлэх'}</small></button>`:'').join(''):'<p style="color:#bdbbc4">Хост хэсгээ сонгож эхлүүлэхийг хүлээж байна…</p>'}<button class="mi" id="lv">← Өрөөнөөс гарах</button></div></div>`);
+    $('cp').onclick=()=>{try{navigator.clipboard.writeText(`Хар хадны хийд — хамт тоглоё! Өрөөний код: ${N.code}`)}catch(e){}$('cp').firstChild.textContent='Хуулагдлаа ✓'};
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{N.lobby=false;audio();netSend({t:'lv',lv:+b.dataset.s});startLevel(+b.dataset.s,true)});$('lv').onclick=menu};
+  draw();clearInterval(N.liv);let sig='';N.liv=setInterval(()=>{if(NET!==N||!N.lobby){clearInterval(N.liv);return}const s2=netHost()+'|'+N.live.length+'|'+Object.keys(N.peers).sort().join();if(s2!==sig){sig=s2;draw()}},500)}
 /* ================= input ================= */
 addEventListener('keydown',e=>{KEYS[e.code]=true;if(!running)return;audio();if(e.code==='KeyF'&&G.has.lamp)toggleLamp();if(e.code==='Space'){e.preventDefault();interact()}if(e.code==='KeyM')toggleMap();if(e.code==='Escape')pauseMenu()});
 addEventListener('keyup',e=>{KEYS[e.code]=false});
@@ -497,7 +566,7 @@ function pauseMenu(){if(!running)return;paused=true;resetTouch();showOv(`<div cl
   $('rs').onclick=()=>{paused=false;$('ov').hidden=true;$('hud').hidden=false;idleStick();last=performance.now()};$('rr').onclick=()=>startLevel(G.i);$('snd2').onclick=()=>{setSound(!soundOn);pauseMenu()};$('mm').onclick=menu}
 $('pauseB').addEventListener('click',pauseMenu);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pauseMenu()});document.addEventListener('gesturestart',e=>e.preventDefault());
-window.__G=()=>G;window.__go=i=>startLevel(i,true);
+window.__G=()=>G;window.__T={N:()=>NET,host:()=>netHost(),send:m=>netSend(m),start:i=>startLevel(i),die:()=>die()};window.__go=i=>startLevel(i,true);
 menu();
 // menu backdrop: slow camera over the courtyard
 const bgL=buildLevel(1);const bgScene=scene;(function bg(){if(!running){const t=performance.now()/1000;cam.position.set(19+Math.sin(t*.1)*6,2.2,20+Math.cos(t*.1)*2);cam.rotation.set(0.05,Math.sin(t*.08)*.4,0);bgL.snow&&bgL.snow.position.set(cam.position.x,0,cam.position.z);R.render(bgScene,cam)}requestAnimationFrame(bg)})();
