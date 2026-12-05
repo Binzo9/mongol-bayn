@@ -152,6 +152,8 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 <div class="rx" id="rx" aria-live="polite"></div>
 <div class="ov" id="setup"><div class="card">
   <h2>Монгол Баян</h2>
+  <div id="stats"></div>
+  <button id="invB" style="width:100%;margin-bottom:10px;background:#1d6b4a">📨 Найзаа урих</button>
   <div class="tabs"><button id="tL" class="on">Энэ утсан дээр</button><button id="tO" hidden>Онлайн өрөө</button></div>
   <div class="sec" id="secL">
     <div class="sub">2–6 тоглогч. Нэг утсаар ээлжилж эсвэл ботуудтай тоглоорой.</div>
@@ -504,7 +506,40 @@ function info(i){$('modal').dataset.bank='';const q=SQ[i],m=$('modal'),o=S&&S.ow
   m.hidden=false}
 function closeModal(){$('modal').hidden=true;$('modal').dataset.i='';$('modal').dataset.bank=''}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-function win(){const p=S.P[S.winner];const rk=alive(S).concat(S.P.map((q,k)=>q.out?k:-1).filter(k=>k>=0)).map(k=>[k,S.P[k].out?0:worth(S,k)]).sort((a,b)=>b[1]-a[1]);$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>${S.byTime?'Тойрог дуусахад хамгийн их хөрөнгөтэй байлаа':'Монголын хамгийн баян хүн боллоо'} — ${M(worth(S,S.winner))}</p><div class="rank">${rk.map(([k,w],i)=>`<div><span>${i+1}. ${esc(S.P[k].name)}</span><b>${S.P[k].out?'дампуурсан':M(w)}</b></div>`).join('')}</div><button class="pr" id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()}}
+
+/* ===== амжилт, өдрийн бонус, ялалтын зураг ===== */
+const lsj=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function dailyInfo(){const d=lsj('mb_daily',{last:'',streak:0});const t=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  if(d.last===t)return{claimed:true,streak:d.streak,bonus:0};const st=d.last===ys?d.streak+1:1;return{claimed:false,streak:st,bonus:Math.min(st,5)*100}}
+function claimDaily(){const i=dailyInfo();if(i.claimed)return 0;lss('mb_daily',{last:today(),streak:i.streak});return i.bonus}
+function statsLine(){const st=lsj('mb_stats',{g:0,w:0,best:0});const d=dailyInfo();
+  return `<div class="sub" style="display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px"><span>🎲 ${st.g} тоглолт</span><span>🏆 ${st.w} ялалт</span>${st.best?`<span>💰 дээд ${M(st.best)}</span>`:''}</div>
+  <div style="padding:10px 12px;border-radius:10px;margin-bottom:10px;background:${d.claimed?'#0b2550':'linear-gradient(90deg,#7a5410,#3a2a08)'};border:1px solid ${d.claimed?'#3a63a8':'#f2c230'}">${d.claimed?`✅ Өнөөдрийн бонус авсан · ${d.streak} өдөр дараалан. Маргааш дахин ир!`:`🎁 <b>Өдрийн бонус +${d.bonus}₮</b> — ${d.streak} дахь өдөр. Энэ тоглолтод хүн тоглогч бүр нэмэлт мөнгөтэй эхэлнэ.`}</div>`}
+function recordGame(){const st=lsj('mb_stats',{g:0,w:0,best:0}),w=S.P[S.winner];st.g++;const mine=mode==='online'?w.uid===O.me:!w.bot;if(mine){st.w++;st.best=Math.max(st.best,worth(S,S.winner))}lss('mb_stats',st);return mine}
+async function winCard(){try{await document.fonts.load('800 100px Rubik')}catch(e){}const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a4fa0');g.addColorStop(.45,'#5aa0e0');g.addColorStop(.46,'#8fd06a');g.addColorStop(1,'#3f8a3a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffe27a';x.beginPath();x.arc(860,250,90,0,7);x.fill();x.globalAlpha=.25;x.beginPath();x.arc(860,250,140,0,7);x.fill();x.globalAlpha=1;
+  const mtn=(y,col,amp,seed)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=20)x.lineTo(i,y-Math.abs(Math.sin(i*.006+seed))*amp-Math.sin(i*.02+seed*3)*amp*.15);x.lineTo(W,H);x.fill()};
+  mtn(640,'#4a6aa8',190,1);mtn(660,'#5f8fc4',120,2.5);x.fillStyle='#7cc25a';x.fillRect(0,620,W,H);mtn(700,'#6ab84e',40,4);
+  const ger=(cx,cy,s)=>{x.fillStyle='#f4efe2';x.fillRect(cx-60*s,cy-50*s,120*s,50*s);x.beginPath();x.moveTo(cx-66*s,cy-50*s);x.quadraticCurveTo(cx,cy-110*s,cx+66*s,cy-50*s);x.fill();x.fillStyle='#d8432a';x.fillRect(cx-14*s,cy-38*s,28*s,38*s);x.fillStyle='#c33';x.fillRect(cx-62*s,cy-52*s,124*s,6*s)};
+  ger(170,780,1.3);ger(930,760,1);ger(760,800,.7);
+  x.fillStyle='rgba(8,24,56,.82)';x.beginPath();x.roundRect(60,830,W-120,440,36);x.fill();
+  const sh=(t,X,Y,f,col,al='center')=>{x.font=f;x.textAlign=al;x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#0a1c44';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)};
+  sh('Монгол Баян',W/2,170,'800 130px Rubik,sans-serif','#ffd23f');
+  const w=S.P[S.winner],nOwn=Object.values(S.own).filter(o=>o.o===S.winner).length;
+  sh('🏆 '+w.name+' ялалаа!',W/2,330,'800 76px Rubik,sans-serif','#ffffff');
+  sh(M(worth(S,S.winner)),W/2,450,'800 110px Rubik,sans-serif','#ffe27a');
+  sh(`${S.round} тойрог · ${nOwn} газар эзэмшив`,W/2,530,'700 44px Rubik,sans-serif','#ffffff');
+  const rk=S.P.map((p,k)=>[k,p.out?-1:worth(S,k)]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  rk.forEach(([k,v],i)=>{const y=920+i*80;x.fillStyle=S.P[k].col;x.beginPath();x.arc(130,y-14,20,0,7);x.fill();x.font='700 46px Rubik,sans-serif';x.textAlign='left';x.fillStyle='#fff';x.fillText(`${i+1}. ${S.P[k].name}${S.P[k].bot?' 🤖':''}`,170,y);x.textAlign='right';x.fillStyle=v<0?'#ff8a8a':'#ffe27a';x.fillText(v<0?'дампуурсан':M(v),W-110,y)});
+  sh('Usions-д «Монгол Баян» тоглоорой',W/2,1240,'800 50px Rubik,sans-serif','#ffffff');
+  return c}
+async function showWinCard(){const c=await winCard(),url=c.toDataURL('image/jpeg',.9);$('mc').innerHTML=`<div class="bigcard"><img src="${url}" alt="Ялалтын зураг" style="width:100%;border-radius:12px"><p class="sub">Зураг дээр удаан дарж хадгалаад Usions-д нийтлээрэй.</p><div class="row"><button class="pr" id="wcs">Хуваалцах</button><a id="wcd" download="mongol-bayan.jpg" href="${url}" style="flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#2a5193;color:#fff;text-decoration:none;font-weight:600;min-height:44px">Хадгалах</a></div><button id="wcb" style="width:100%;margin-top:8px">← Буцах</button></div>`;
+  $('wcs').onclick=()=>c.toBlob(b=>{const f=new File([b],'mongol-bayan.jpg',{type:'image/jpeg'}),t=`${S.P[S.winner].name} Монгол Баянд ${M(worth(S,S.winner))}-тэй ялалаа! Usions-д «Монгол Баян» тоглоорой.`;if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t)}catch(e){}$('wcs').textContent='Текст хуулагдлаа ✓'}},'image/jpeg',.9);$('wcb').onclick=win}
+function invite(btn){const t='Монгол Баян тоглоё! Usions-д «Монгол Баян» гэж хайгаад ороорой 🐎';if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t)}catch(e){}if(btn){btn.textContent='Хуулагдлаа ✓';setTimeout(()=>btn.textContent='📨 Найзаа урих',1500)}}}
+function win(){if(!$('modal').dataset.rec){$('modal').dataset.rec='1';S._mine=recordGame()}const p=S.P[S.winner];const rk=alive(S).concat(S.P.map((q,k)=>q.out?k:-1).filter(k=>k>=0)).map(k=>[k,S.P[k].out?0:worth(S,k)]).sort((a,b)=>b[1]-a[1]);$('modal').dataset.i='';$('mc').innerHTML=`<div class="bigcard"><div class="k">ТОГЛООМ ДУУСЛАА</div><h2 style="font-size:30px;margin:8px 0">${esc(p.name)} ялалаа!</h2><p>${S.byTime?'Тойрог дуусахад хамгийн их хөрөнгөтэй байлаа':'Монголын хамгийн баян хүн боллоо'} — ${M(worth(S,S.winner))}</p><div class="rank">${rk.map(([k,w],i)=>`<div><span>${i+1}. ${esc(S.P[k].name)}</span><b>${S.P[k].out?'дампуурсан':M(w)}</b></div>`).join('')}</div>${S._mine?'<p style="color:#ffd23f">🎉 Чиний ялалт тоологдлоо!</p>':''}<button class="pr" id="wcard" style="width:100%;margin-bottom:8px">📸 Ялалтын зураг гаргах</button>${mode==='local'?'<button class="pr" id="rematch" style="width:100%;margin-bottom:8px">🔁 Дахин тоглох (ижил тоглогчид)</button>':''}<button id="again" style="width:100%">Шинэ тоглоом</button></div>`;$('modal').hidden=false;$('again').onclick=()=>{closeModal();openSetup()};$('wcard').onclick=showWinCard;
+  if($('rematch'))$('rematch').onclick=()=>{const list=S.P.map(p=>({name:p.name,bot:p.bot})),mr=S.maxRound||0;closeModal();reset();delete $('modal').dataset.rec;S=newState(list,{maxRound:mr});giveDaily();$('room').hidden=true;render();push()}}
 
 function tradeUI(pi){const others=alive(S).filter(k=>k!==pi);if(!others.length)return;let to=others[0];
   const draw=()=>{const mine=SQ.map((q,i)=>i).filter(i=>tradable(S,i,pi)),theirs=SQ.map((q,i)=>i).filter(i=>tradable(S,i,to));
@@ -533,10 +568,13 @@ $('addp').onclick=()=>{rows.push({n:BN[rows.length-1]||'Бот',b:true});drawRow
 $('remp').onclick=()=>{rows.pop();drawRows()};
 function newState(list,extra){const md=shuffled(MIS.length);const G={mdeck:null,sh:{},P:list.map((r,k)=>({name:(r.name||'').trim().slice(0,16)||'Тоглогч '+(k+1),bot:!!r.bot,uid:r.uid||null,col:COLS[k],pos:0,money:1500,jail:-1,jc:0,out:false})),own:{},cur:0,pot:0,dbl:0,last:7,log:[],dc:[],ds:[],phase:'roll',round:1,maxRound:0,naadam:null,rolled:false,again:false,buy:null,auc:null,debt:null,trade:null,note:null,dice:[3,0,1,2],rollId:0,over:false,winner:-1,rev:1,...extra};G.P.forEach(p=>{p.mis=md.shift();p.loan=null;p.fl={}});G.mdeck=md;
   log(G,'Тоглоом эхэллээ. Хүн бүр 1,500₮-тэй.');log(G,`— Ээлж: ${N(G,0)} —`);return G}
-function reset(){disp=[];lastRoll=null;closeModal();delete $('modal').dataset.won}
-$('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})),{maxRound:+$('glen').value||0});$('room').hidden=true;render();push()};
+function reset(){disp=[];lastRoll=null;closeModal();delete $('modal').dataset.won;delete $('modal').dataset.rec}
+window.__MB={get S(){return S},render:()=>render(),openSetup:()=>openSetup()};
+function giveDaily(){const b=claimDaily();if(b){S.P.forEach(p=>{if(!p.bot)p.money+=b});log(S,`🎁 Өдрийн бонус: хүн тоглогч бүр +${b}₮ авлаа!`)}}
+$('invB').onclick=e=>invite(e.currentTarget);
+$('start').onclick=()=>{leaveOnline();mode='local';reset();S=newState(rows.map(r=>({name:r.n,bot:r.b})),{maxRound:+$('glen').value||0});giveDaily();$('room').hidden=true;render();push()};
 $('resume').onclick=()=>{try{const g=JSON.parse(localStorage.getItem('mb_local'));if(g&&g.P){leaveOnline();mode='local';reset();S=g;$('room').hidden=true;render()}}catch(e){}};
-function openSetup(){drawRows();let has=false;try{const g=JSON.parse(localStorage.getItem('mb_local')||'null');has=!!(g&&g.P&&!g.over)}catch(e){}$('resume').hidden=!has;$('setup').hidden=false}
+function openSetup(){drawRows();$('stats').innerHTML=statsLine();let has=false;try{const g=JSON.parse(localStorage.getItem('mb_local')||'null');has=!!(g&&g.P&&!g.over)}catch(e){}$('resume').hidden=!has;$('setup').hidden=false}
 $('newg').onclick=openSetup;
 $('tL').onclick=()=>{$('tL').classList.add('on');$('tO').classList.remove('on');$('secL').hidden=false;$('secO').hidden=true};
 $('tO').onclick=()=>{$('tO').classList.add('on');$('tL').classList.remove('on');$('secO').hidden=false;$('secL').hidden=true;netStat()};
