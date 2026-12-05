@@ -367,12 +367,17 @@ function render(){const p=G.p,L=G.L;const bob=Math.sin(G.step*Math.PI*2)*.04;
   for(const a of G.anim){if(a.userData.spin)a.userData.spin.rotation.y+=.02;if(a.userData.blink)a.userData.blink.visible=Math.floor(G.t*1.6)%2===0;if(a.userData.flames)a.userData.flames.forEach((f,k)=>f.scale.y=1.6+Math.sin(G.t*12+k)*.3);if(a.userData.light)a.userData.light.intensity=1+Math.sin(G.t*9)*.15}
   for(const e of G.ents){if(e.k==='item'&&!e.got){e.m.userData.m.rotation.y+=.03;e.m.userData.m.position.y=.9+Math.sin(G.t*2+e.bob)*.08}if(e.fire)e.fire.intensity=.8+Math.random()*.3}
   R.render(scene,cam);hud();if($('mapV').classList.contains('on'))drawMap()}
+function navPath(gx,gy){const sx=Math.floor(G.p.x/C),sy=Math.floor(G.p.z/C),key=(x,y)=>y*G.Wm+x,prev=new Map([[key(sx,sy),null]]),q=[[sx,sy]];let hit=null;
+  while(q.length){const[x,y]=q.shift();if(Math.abs(x-gx)+Math.abs(y-gy)<=1){hit=[x,y];break}for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=G.Wm||ny>=G.Hm||prev.has(key(nx,ny))||cellSolid(nx*C+1,ny*C+1))continue;prev.set(key(nx,ny),[x,y]);q.push([nx,ny])}}
+  if(!hit)return null;const path=[[gx,gy]];let c=hit;while(c){path.unshift(c);c=prev.get(key(c[0],c[1]))}return path}
 function fmt(t){t=Math.floor(t);return`${Math.floor(t/3600)}:${String(Math.floor(t/60)%60).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
 function hud(){const o=G.L.obj(G),p=G.p;$('tc').textContent='ТОГЛУУЛАХ ▸ '+fmt(G.t);
   $('obj').innerHTML=`<small>Даалгавар</small>${o.ck.map(([t,d])=>`<div class="ck${d?' done':''}">${d?'☒':'☐'} ${t}</div>`).join('')}`;
   $('oilB').style.width=(G.has.lamp?G.oil:0)+'%';$('oilL').textContent=G.has.lamp?(G.lampOn?'Тос':'Тос · унтарсан'):'Тос —';$('stB').style.width=G.stam+'%';$('lampB').classList.toggle('on',G.lampOn);
   const[dd,tt]=G.L.date.split(' '),[hh,mm]=tt.split(':').map(Number),mins=hh*60+mm+Math.floor(G.t/20);$('date').textContent=`${dd} ${String(Math.floor(mins/60)%24).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
-  const tx=o.tx*C+C/2,tz=o.ty*C+C/2,dist=Math.round(Math.hypot(tx-p.x,tz-p.z)*2);
+  let tx=o.tx*C+C/2,tz=o.ty*C+C/2,dist=Math.round(Math.hypot(tx-p.x,tz-p.z)*2);
+  if(!G.L.out){const key=o.tx+','+o.ty+'|'+Math.floor(p.x/C)+','+Math.floor(p.z/C);if(G.navKey!==key){G.navKey=key;G.nav=navPath(o.tx,o.ty)}
+    if(G.nav&&G.nav.length>1){const k=Math.min(G.nav.length-1,2);tx=G.nav[k][0]*C+C/2;tz=G.nav[k][1]*C+C/2;dist=G.nav.length*4}}
   let rel=Math.atan2(tz-p.z,tx-p.x)-p.a;rel=Math.atan2(Math.sin(rel),Math.cos(rel));const cw=$('comp').clientWidth||200;
   $('comp').innerHTML=[...Array(13)].map((_,i)=>`<i style="left:${i/12*100}%"></i>`).join('')+`<b class="t" style="left:${Math.max(0,Math.min(1,.5+rel/Math.PI))*cw}px;color:${Math.abs(rel)<.4?'#e8a33d':'#fff'}">✕</b>`;
   const mk=$('mk');v3.set(tx,1.2,tz).project(cam);
@@ -388,6 +393,7 @@ function drawMap(){const c=$('mapC'),ctx=c.getContext('2d'),cs=Math.max(6,Math.f
   ctx.fillStyle='#0a0806';ctx.fillRect(0,0,c.width,c.height);
   for(let z=0;z<G.Hm;z++)for(let x=0;x<G.Wm;x++){if(!G.seen.has(z*G.Wm+x))continue;const solid=cellSolid(x*C+1,z*C+1);ctx.fillStyle=solid?'#5a4a34':'#2a2620';ctx.fillRect(x*cs,z*cs,cs,cs);if(!solid){ctx.fillStyle='#ffffff08';ctx.fillRect(x*cs+1,z*cs+1,cs-2,cs-2)}}
   for(const e of G.ents){if(e.k!=='item'||e.got)continue;const x=Math.floor(e.x/C),z=Math.floor(e.z/C);if(!G.seen.has(z*G.Wm+x))continue;ctx.fillStyle=e.item==='oil'?'#e8a33d':'#e9dcb8';ctx.beginPath();ctx.arc(e.x/C*cs,e.z/C*cs,cs*.22,0,7);ctx.fill()}
+  if(G.nav){ctx.fillStyle='#e8a33d55';for(const[x,z]of G.nav)if(G.seen.has(z*G.Wm+x))ctx.fillRect(x*cs+cs*.35,z*cs+cs*.35,cs*.3,cs*.3)}
   const o=G.L.obj(G),ox=(o.tx+.5)*cs,oy=(o.ty+.5)*cs;ctx.fillStyle='#d23a3a';ctx.save();ctx.translate(ox,oy);ctx.rotate(Math.PI/4);ctx.fillRect(-cs*.3,-cs*.3,cs*.6,cs*.6);ctx.restore();
   const px=G.p.x/C*cs,py=G.p.z/C*cs,a=G.p.a;ctx.fillStyle='#e8a33d';ctx.beginPath();ctx.moveTo(px+Math.cos(a)*cs*.55,py+Math.sin(a)*cs*.55);ctx.lineTo(px+Math.cos(a+2.5)*cs*.4,py+Math.sin(a+2.5)*cs*.4);ctx.lineTo(px+Math.cos(a-2.5)*cs*.4,py+Math.sin(a-2.5)*cs*.4);ctx.closePath();ctx.fill();
   if(G.lampOn){ctx.strokeStyle='#e8a33d55';ctx.beginPath();ctx.arc(px,py,cs*3,0,7);ctx.stroke()}}
