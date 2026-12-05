@@ -118,32 +118,47 @@ const T={
  wood:ctex(64,64,(g,w,h)=>{for(let x=0;x<8;x++){g.fillStyle=`hsl(25,30%,${14+rnd()*8}%)`;g.fillRect(x*8,0,8,h)}speck(g,w,h,200,'#0003')},6,6),
  door:ctex(32,64,(g,w,h)=>{g.fillStyle='#6a1410';g.fillRect(0,0,w,h);g.fillStyle='#2a0806';g.fillRect(15,0,2,h);g.fillStyle='#d8b040';for(let y=8;y<h;y+=8){g.fillRect(4,y,2,2);g.fillRect(10,y,2,2);g.fillRect(20,y,2,2);g.fillRect(26,y,2,2)}g.fillStyle='#c9a33a';g.fillRect(0,0,w,3)}),
  thangka:ctex(32,48,(g,w,h)=>{g.fillStyle='#2a3a6a';g.fillRect(0,0,w,h);g.fillStyle='#c9a33a';g.fillRect(3,3,26,36);g.fillStyle='#7a2a1a';g.fillRect(5,5,22,32);g.fillStyle='#e0a050';g.beginPath();g.arc(16,20,9,0,7);g.fill();g.fillStyle='#2a6a5a';g.beginPath();g.arc(16,22,6,0,7);g.fill();g.fillStyle='#f0c060';g.beginPath();g.arc(16,15,3,0,7);g.fill();g.fillStyle='#8a1a1a';g.fillRect(0,40,w,8)}),
+ books:ctex(64,64,(g,w,h)=>{g.fillStyle='#2a1a10';g.fillRect(0,0,w,h);for(let r=0;r<4;r++){g.fillStyle='#4a2e1a';g.fillRect(0,r*16+14,w,2);for(let x=1;x<w-4;){const bw=3+rnd()*5|0;g.fillStyle=['#7a1a16','#c9922a','#1e3a6a','#2a5a3a','#d8c8a0','#5a1a3a'][rnd()*6|0];g.fillRect(x,r*16+2+(rnd()*3|0),bw-1,12);if(rnd()<.4){g.fillStyle='#c9a33a';g.fillRect(x,r*16+6,bw-1,1)}x+=bw}}speck(g,w,h,200,'#00000040')}),
  roof:ctex(32,32,(g,w,h)=>{g.fillStyle='#2a3a2a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle='#1a2a1a';g.fillRect(0,y,w,1)}}),
  window:ctex(16,16,(g,w,h)=>{g.fillStyle='#120a08';g.fillRect(0,0,w,h);g.fillStyle='#2a1a10';g.fillRect(0,0,w,3);g.fillStyle='#000';g.fillRect(3,4,10,10)})};
 const glowTex=ctex(32,32,(g)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,210,130,1)');r.addColorStop(.4,'rgba(255,170,60,.45)');r.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});glowTex.magFilter=THREE.LinearFilter;
 const M={};const lam=(o)=>new THREE.MeshLambertMaterial(o);
-Object.assign(M,{snow:lam({map:T.snow}),white:lam({map:T.white}),band:lam({map:T.band}),stone:lam({map:T.stone}),mural:lam({map:T.mural}),pillar:lam({map:T.pillar}),carpet:lam({map:T.carpet}),wood:lam({map:T.wood}),door:lam({map:T.door}),thangka:lam({map:T.thangka,side:THREE.DoubleSide}),roof:lam({map:T.roof}),win:lam({map:T.window}),
+Object.assign(M,{snow:lam({map:T.snow}),white:lam({map:T.white}),band:lam({map:T.band}),stone:lam({map:T.stone}),mural:lam({map:T.mural}),pillar:lam({map:T.pillar}),carpet:lam({map:T.carpet}),wood:lam({map:T.wood}),door:lam({map:T.door}),thangka:lam({map:T.thangka,side:THREE.DoubleSide}),roof:lam({map:T.roof}),books:lam({map:T.books}),win:lam({map:T.window}),
  gold:lam({color:0xc9a33a,emissive:0x2a1e04}),red:lam({color:0x7a1a16}),dark:lam({color:0x16141a}),rock:lam({color:0x4a4752}),blue:lam({color:0x1e3a6a}),deel:lam({color:0x24346a}),skin:lam({color:0xc49a74}),yellow:lam({color:0xc9922a}),
  ghostRobe:new THREE.MeshBasicMaterial({color:0x8a2a2a,transparent:true,opacity:.75}),ghostFace:new THREE.MeshBasicMaterial({color:0xcfdcff,transparent:true,opacity:.85}),black:new THREE.MeshBasicMaterial({color:0x000000}),flame:new THREE.MeshBasicMaterial({color:0xffc86a})});
 /* ================= levels ================= */
 const C=2;
 const LEVELS=[
- {name:'Шуурга',sub:'Хийд рүү хүрэх',out:true,date:'2003.12.14 23:41',oil:0,lamp:false,
+ {name:'Шуурга',lines:['Нэг хуруугаар зүүн доод талын дугуйгаар алх, нөгөө хуруугаар чирж эргэн хар.','Машин унтарлаа. Утсанд сүлжээ алга.','Хадан дээр хийд харагдаж байна.'],sub:'Хийд рүү хүрэх',out:true,date:'2003.12.14 23:41',oil:0,lamp:false,
   map:['########################','#MMMMMMMMMMGMMMMMMMMMMM#','#......................#','#..r.......r.......r...#','#......r.......r.......#','#..r..........r......r.#','#.........f............#','#.r....r..........r....#','#..........r.......r...#','#....r..........r......#','#..r.......r...........#','#.......r.......r...r..#','#.r..r.........r.......#','#..........r...........#','#....r.........r....r..#','#.r.......r............#','#.......r......r..r....#','#..r...........r.......#','#......r...r......r....#','#..r.........r.........#','#.......r.....r....r...#','#.r.............c......#','#...........@..........#','########################'],
   obj:s=>({ck:[['Хийдийн хаалга хүртэл яв',false]],tx:11,ty:1,l:'Хийд'}),done:s=>dc(s,11,1)<1.5},
- {name:'Хашаа',sub:'Сахиул өвгөн',out:true,date:'2003.12.14 23:58',oil:0,lamp:false,hall:true,
+ {name:'Хашаа',lines:['Хашаанд гал асаж байна... хэн нэгэн байна.'],sub:'Сахиул өвгөн',out:true,date:'2003.12.14 23:58',oil:0,lamp:false,hall:true,
   map:['MMMMMMMMMDMMMMMMMMM','M.................M','M.w.............w.M','M.................M','M........u........M','M.................M','M.w....n........w.M','M.................M','M.................M','M...f.............M','M.................M','M........@........M','MMMMMMMMMGMMMMMMMMM'],
   obj:s=>({ck:[['Сахиул өвгөнтэй ярь',!!s.flags.talked],['Зул ав',!!s.has.lamp],['Цогчин дуганд ор',false]],...(s.flags.talked?{tx:9,ty:0,l:'Дуган'}:{tx:7,ty:6,l:'Өвгөн'})}),done:s=>s.has.lamp&&dc(s,9,0)<1.4},
- {name:'Дуган',sub:'Судрын хуудаснууд',out:false,date:'2003.12.15 00:16',oil:100,lamp:true,ghosts:1,wall:'mural',floor:'carpet',ceil:4.6,
+ {name:'Дуган',lines:['Дэнлүү асаалттай бол харагдана. Гэхдээ бас намайг харна.'],sub:'Судрын хуудаснууд',out:false,date:'2003.12.15 00:16',oil:100,lamp:true,ghosts:1,wall:'mural',floor:'carpet',ceil:4.6,
   map:['WWWWWWWWWWWWWWWWWWWWWW','W1.....W.......W.....W','W......W..P.P..W.....W','W..WWWWW.......WW.WW.W','W..W.................W','W..W..P...P...P...P..W','W..W....kkkkkkk......W','W........WW..WW......W','WWWW.WW..W....W..WWWWW','W.....W..W.g..W......W','W.....W..W....W...o..W','W.....W..WWBWWW......W','W..o..W..............W','W.....WWWW....WWWW..WW','W..........P.......2.W','W.WWWWWW...........WWW','W......W....P.P......W','W..S...W.............W','W......W.....@.......W','WWWWWWWWWWWWWWWWWWWWWW'],
   obj:s=>{const n=(s.has.p1?1:0)+(s.has.p2?1:0),t=n<2?(!s.has.p1?[1,1]:[19,14]):[3,17];return{ck:[['Судрын эхний хуудас',!!s.has.p1],['Судрын сүүлчийн хуудас',!!s.has.p2],['Зоорь руу буух шат',false]],tx:t[0],ty:t[1],l:n<2?'Судар':'Шат'}},done:s=>s.has.p1&&s.has.p2&&dc(s,3,17)<1.4},
- {name:'Зоорь',sub:'Багшийн эрих',out:false,mapOn:true,date:'2003.12.15 00:52',oil:70,lamp:true,ghosts:2,wall:'stone',floor:'stone',ceil:3,fast:true,
+ {name:'Зоорь',lines:['Энд бүр хүйтэн. Чийгийн үнэр.','Хананд хадаастай хуучин зоорийн зураг. «Зураг» товчоор нээ — явсан газар минь нээгдэнэ.'],sub:'Багшийн эрих',out:false,mapOn:true,date:'2003.12.15 00:52',oil:70,lamp:true,ghosts:2,wall:'stone',floor:'stone',ceil:3,fast:true,
   map:['######################','#@...#.......#.......#','#....#.###.#.#.#####.#','#.##.#...#.#...#...#.#','#..#.###.#.#####.#.#.#','##.#...#.#.....#.#...#','#..###.#.#####.#.###.#','#.o..#.#.g...#.#...#.#','#.##.#.#####.#.###.#.#','#..#.#.....#.#...#.#.#','##.#.#####.#.###.#.#.#','#..#.....#.#...#.#...#','#.######.#.###.#.#####','#......#.#...#.#.....#','######.#.###.#.#####.#','#......#...#.#...g.#.#','#.########.#.#####.#.#','#..o.......#.......#b#','#.####.#####.#####.#.#','#S.....#...........#.#','######################'],
   obj:s=>({ck:[['Багшийн эрихийг ол',!!s.has.beads],['Дээш гарах шат',false]],...(s.has.beads?{tx:1,ty:19,l:'Шат'}:{tx:20,ty:17,l:'Эрих'})}),done:s=>s.has.beads&&dc(s,1,19)<1.4},
- {name:'Уншлага',sub:'Сүүлчийн шөнө',out:false,date:'2003.12.15 01:30',oil:80,lamp:true,ghosts:0,chant:true,wall:'mural',floor:'carpet',ceil:5,
+ {name:'Нууц хонгил',sub:'Дөрвөн зул',out:false,date:'2003.12.15 01:05',oil:60,lamp:true,wall:'stone',floor:'stone',ceil:2.8,
+  lines:['Эрихийн доор нууц хаалга байлаа... хонгил.','Хананд хуучин зулууд. Асаавал гэрэл нь намайг хамгаална.'],
+  map:['#####################','#@..#.......#.....z.#','#...#.###.#.#.###...#','#.z.#...#.#...#.#.#.#','#...###.#.#####.#.#.#','#.....#.#.....#...#.#','###.#.#.#####.#####.#','#...#.#...g.#.......#','#.###.#####.#######.#','#...#..........g..#.#','#.#.#####.#.#####.#.#','#.#.....#.#.#..z#...#','#.#####.#.#.#.###.###','#z....#...#...#....S#','#####################'],
+  obj:s=>{const bz=s.ents.filter(e=>e.k==='brazier'),lit=bz.filter(e=>e.lit).length;if(lit<4){const p=s.p,n=bz.filter(e=>!e.lit).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];return{ck:[[`Хонгилын 4 зулыг асаа (${lit}/4)`,false],['Хонгилын гарц',false]],tx:Math.floor(n.x/C),ty:Math.floor(n.z/C),l:'Зул'}}return{ck:[['Хонгилын 4 зулыг асаа (4/4)',true],['Хонгилын гарц',false]],tx:19,ty:13,l:'Гарц'}},
+  done:s=>s.ents.filter(e=>e.k==='brazier'&&e.lit).length>=4&&dc(s,19,13)<1.4},
+ {name:'Номын сан',sub:'Залуу ламын тэмдэглэл',out:false,date:'2003.12.15 01:14',oil:75,lamp:true,wall:'mural',floor:'wood',ceil:3.6,
+  lines:['Номын сан... Энд нэг юм намайг ширтэж байна.','Түүнийг харж байхад хөдөлдөггүй юм шиг. Нүдээ бүү салга.'],
+  map:['WWWWWWWWWWWWWWWWWWWW','W@.....K....K......W','W.KKKK.K.KK.K.KKKK.W','W......K....K......W','W.KKKK.K.KK.K.KKKK.W','W..................W','WKK.KKKKK..KKKKK.KKW','W..................W','W.KKKK.K.KK.K.KKKK.W','W......K.q..K......W','W.KKKK.K.KK.K.KKKK.W','W..................W','WKKK.KKKK..KKKK.KKKW','W....o.........d...W','W.S................W','WWWWWWWWWWWWWWWWWWWW'],
+  obj:s=>({ck:[['Залуу ламын тэмдэглэлийг ол',!!s.has.diary],['Номын сангаас гар',false]],...(s.has.diary?{tx:2,ty:14,l:'Гарц'}:{tx:15,ty:13,l:'Тэмдэглэл'})}),done:s=>s.has.diary&&dc(s,2,14)<1.4},
+ {name:'Хонхны цамхаг',sub:'Гурван хонх',out:true,date:'2003.12.15 01:22',oil:70,lamp:true,hall:true,
+  lines:['«Гурван хонхыг цохиж, тэднийг уншлагад дууд» гэж тэмдэглэлд бичсэн байсан.','Хонх бүр... хэн нэгнийг сэрээнэ.'],
+  map:['MMMMMMMMMDMMMMMMMMM','M.................M','M.h.............h.M','M.................M','M..w..........w...M','M.................M','M.................M','M........h........M','M.................M','M.................M','M..w..........w...M','M.................M','M.................M','M........@........M','MMMMMMMMMMMMMMMMMMM'],
+  obj:s=>{const bl=s.ents.filter(e=>e.k==='bell'),r=bl.filter(e=>e.rung).length;if(r<3){const p=s.p,n=bl.filter(e=>!e.rung).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];return{ck:[[`Гурван хонхыг цохи (${r}/3)`,false],['Цогчин дуган руу буц',false]],tx:Math.floor(n.x/C),ty:Math.floor(n.z/C),l:'Хонх'}}return{ck:[['Гурван хонхыг цохи (3/3)',true],['Цогчин дуган руу буц',false]],tx:9,ty:0,l:'Дуган'}},
+  done:s=>s.ents.filter(e=>e.k==='bell'&&e.rung).length>=3&&dc(s,9,0)<1.4},
+ {name:'Уншлага',lines:['Уншлагыг дуусгах ёстой. Тэд ирж байна.'],sub:'Сүүлчийн шөнө',out:false,date:'2003.12.15 01:30',oil:80,lamp:true,ghosts:0,chant:true,wall:'mural',floor:'carpet',ceil:5,
   map:['WWWWWWWWWWWWWWWWW','W.......a.......W','W...............W','W..P.........P..W','W...kkk...kkk...W','W.o...........o.W','W..P.........P..W','W...kkk...kkk...W','W...............W','W..P.........P..W','W...............W','W.......@.......W','WWWWWWWWWWWWWWWWW'],
   obj:s=>({ck:[['Тахилын ширээнд оч',s.chant>0],['Уншлагыг дуусга'+(s.chant>0?` (${Math.floor(s.chant)}%)`:''),s.chant>=100]],tx:8,ty:1,l:'Ширээ'}),done:s=>s.chant>=100}];
-const SOLIDCH='#WMDGSB';
+const SOLIDCH='#WMDGSBK';
 const dc=(s,cx,cy)=>Math.hypot(s.p.x-(cx*C+C/2),s.p.z-(cy*C+C/2))/C;
 /* ================= audio ================= */
 let AC=null,MG=null,noiseBuf=null,windG=null,soundOn=ls.get('hk4_snd',true);
@@ -191,6 +206,7 @@ function ghostM(){const g=new THREE.Group(),u=g.userData;
   u.smoke=[];for(let k=0;k<5;k++){const sm=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:.55}));sm.scale.set(1.2,1.2,1);sm.position.set((k-2)*.18,.3+k*.35,-.1);g.add(sm);u.smoke.push(sm)}
   const l=new THREE.PointLight(0xff4a3a,.7,4.5,2);l.position.set(0,2.4,.4);g.add(l);u.light=l;
   g.scale.setScalar(1.05);return g}
+function spawnGhost(cx,cz,spd,st){const m=ghostM();m.position.set(cx*C+1,0,cz*C+1);scene.add(m);G.ghosts.push({x:cx*C+1,z:cz*C+1,m,spd,st:st||'chase',t:0,path:null})}
 function ghostAnim(g,d,chase){const u=g.m.userData,t=G.t+g.x;
   u.headG.rotation.z=.38+Math.sin(t*1.1)*.08+(Math.random()<.03?(Math.random()-.5)*.9:0);u.headG.rotation.x=chase?.15:-.1;
   u.arms.forEach((a,k)=>{a.rotation.x=(chase?-1.35:-.35)+Math.sin(t*2.3+k)*.12;a.rotation.z=(k?-1:1)*(.12+Math.sin(t*1.7+k)*.05)});
@@ -200,6 +216,10 @@ function ghostAnim(g,d,chase){const u=g.m.userData,t=G.t+g.x;
   if(d<9&&Math.random()<dt_*.25)whisper(d)}
 let dt_=0;
 function whisper(d){if(!AC)return;const s=AC.createBufferSource();s.buffer=noiseBuf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800+Math.random()*1400;bp.Q.value=4;const g=AC.createGain(),t=AC.currentTime,v=.22*(1-d/9);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.linearRampToValueAtTime(v*.6,t+.6);g.gain.linearRampToValueAtTime(0,t+1.1);const pan=AC.createStereoPanner?AC.createStereoPanner():null;if(pan){pan.pan.value=Math.random()*2-1;s.connect(bp).connect(g).connect(pan).connect(MG)}else s.connect(bp).connect(g).connect(MG);s.start(t,Math.random());s.stop(t+1.2)}
+function brazier(){const g=new THREE.Group();const p=cyl(.25,.35,1,M.stone,8);p.position.y=.5;g.add(p);const b=cyl(.42,.25,.25,M.gold,10);b.position.y=1.12;g.add(b);const f=sph(.12,M.flame,6);f.scale.y=2;f.position.y=1.38;f.visible=false;g.add(f);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false}));sp.scale.set(1.6,1.6,1);sp.position.y=1.4;sp.visible=false;g.add(sp);const l=new THREE.PointLight(0xffa050,0,9,1.6);l.position.y=1.6;g.add(l);g.userData={f,sp,l};return g}
+function bellM(){const g=new THREE.Group();[-.9,.9].forEach(x=>{const p=box(.2,2.8,.2,M.red);p.position.set(x,1.4,0);g.add(p)});const bm=box(2.2,.22,.3,M.red);bm.position.y=2.8;g.add(bm);const rf=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,4),M.roof);rf.rotation.y=Math.PI/4;rf.position.y=3.2;g.add(rf);
+  const pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push(new THREE.Vector2(.12+.42*Math.pow(t,1.5),-t*.8))}const bl=new THREE.Mesh(new THREE.LatheGeometry(pts,12),lam({color:0x8a6a3a,emissive:0x1a1004,side:THREE.DoubleSide}));const hang=new THREE.Group();hang.position.y=2.68;hang.add(bl);g.add(hang);g.userData.hang=hang;return g}
 function figure(){const g=new THREE.Group();const b=cyl(.2,.42,1.7,M.black,8);b.position.y=.85;g.add(b);const h=sph(.2,M.black,8);h.position.y=1.85;g.add(h);return g}
 function itemM(k){const g=new THREE.Group();let m;
   if(k==='lamp'){m=new THREE.Group();const c=cyl(.12,.18,.18,M.gold,10);m.add(c);const f=sph(.05,M.flame,6);f.scale.y=1.8;f.position.y=.17;m.add(f)}
@@ -234,6 +254,10 @@ function buildLevel(i){const L=LEVELS[i];scene=new THREE.Scene();const map=L.map
     else if(c==='#'){if(!L.out)add('stone',wx,wz)}
     else if(c==='M'){add('white',wx,wz)}
     else if(c==='W'){add(L.wall||'mural',wx,wz);}
+    else if(c==='K'){add('books',wx,wz)}
+    else if(c==='z'){const m=brazier();m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'brazier',m});solids.push({x:wx,z:wz,r:.45});row[x]='.'}
+    else if(c==='h'){const m=bellM();m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'bell',m});solids.push({x:wx-1.8,z:wz,r:.2},{x:wx+1.8,z:wz,r:.2});row[x]='.'}
+    else if(c==='q'){const m=ghostM();m.position.set(wx,0,wz);scene.add(m);ghosts.push({x:wx,z:wz,m,spd:3.4,st:'chase',t:0,path:null,statue:true});row[x]='.'}
     else if(c==='D'){add('white',wx,wz);const d=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.6),M.door);d.position.set(wx,1.3,wz+C/2+.01);scene.add(d)}
     else if(c==='G'){const g=gateM();g.position.set(wx,0,wz);scene.add(g)}
     else if(c==='S'){add('stone',wx,wz);const arch=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2.2),M.black);const dir=[[0,1],[1,0],[0,-1],[-1,0]].find(([dx,dz])=>map[y+dz]&&map[y+dz][x+dx]==='.');if(dir){arch.position.set(wx+dir[0]*(C/2+.01),1.1,wz+dir[1]*(C/2+.01));arch.rotation.y=Math.atan2(dir[0],dir[1]);scene.add(arch);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x8aa0ff,transparent:true,opacity:.35,depthWrite:false}));gl.scale.set(2,2,1);gl.position.copy(arch.position);scene.add(gl)}}
@@ -246,7 +270,7 @@ function buildLevel(i){const L=LEVELS[i];scene=new THREE.Scene();const map=L.map
     else if(c==='a'){const m=altar();m.position.set(wx,0,wz+.4);scene.add(m);anim.push(m);solids.push({x:wx,z:wz,r:1.4});const pl=new THREE.PointLight(0xffb060,1.1,9,2);pl.position.set(wx,2,wz+1.2);scene.add(pl);m.userData.light=pl;row[x]='.'}
     else if(c==='k'){const k=box(1.4,.18,.7,lam({color:(x%2)?0x8a1a16:0xb07a20}));k.position.set(wx,.09,wz);scene.add(k);const t=box(1.2,.5,.4,M.wood);t.position.set(wx,.25,wz-.6);scene.add(t);row[x]='.'}
     else if(c==='n'){const m=npc();m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'npc',m});solids.push({x:wx,z:wz,r:.45});const fire=new THREE.PointLight(0xff9040,.9,6,2);fire.position.set(wx+.8,.6,wz+.6);scene.add(fire);const fs=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false}));fs.scale.set(1.4,1.4,1);fs.position.copy(fire.position);scene.add(fs);const logs=box(.8,.15,.3,M.wood);logs.position.set(wx+.8,.08,wz+.6);scene.add(logs);ents[ents.length-1].fire=fire;row[x]='.'}
-    else if('l12bo'.includes(c)){const k={l:'lamp',1:'page',2:'page',b:'beads',o:'oil'}[c],m=itemM(k);m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'item',item:{l:'lamp',1:'p1',2:'p2',b:'beads',o:'oil'}[c],m,bob:rnd()*6});row[x]='.'}
+    else if('l12bod'.includes(c)){const k={l:'lamp',1:'page',2:'page',b:'beads',o:'oil',d:'page'}[c],m=itemM(k);m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'item',item:{l:'lamp',1:'p1',2:'p2',b:'beads',o:'oil',d:'diary'}[c],m,bob:rnd()*6});row[x]='.'}
     else if(c==='g'){const m=ghostM();m.position.set(wx,0,wz);scene.add(m);ghosts.push({x:wx,z:wz,m,spd:L.fast?2.5:2.1,st:'wander',t:0,path:null});row[x]='.'}
     else if(c==='f'){const m=figure();m.position.set(wx,0,wz);scene.add(m);ents.push({x:wx,z:wz,k:'fig',m});row[x]='.'}}));
   const tall=L.out?3.2:L.ceil;
@@ -292,15 +316,17 @@ function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;
   if(mv>.05){const ca=Math.cos(p.a),sa=Math.sin(p.a);move(p,(ca*fwd-sa*strafe)*sp*dt,(sa*fwd+ca*strafe)*sp*dt,.3);G.step+=dt*(run?1.8:1)*mv;if(G.step>.5){G.step=0;nz(.08,L.out?900:500,L.out?.08:.12)}}
   if(G.lampOn){G.oil=Math.max(0,G.oil-1.4*dt);if(G.oil<=0){G.lampOn=false;say('Тос дууслаа... харанхуй.');tone(120,.4,.15)}}
   // interactables
-  near=null;for(const e of G.ents){if(e.got||e.gone)continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(e.k==='item'&&d<1.6)near=e;if(e.k==='npc'&&d<3.2)near=e}
+  near=null;for(const e of G.ents){if(e.got||e.gone)continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(e.k==='item'&&d<1.6)near=e;if(e.k==='npc'&&d<3.2)near=e;if((e.k==='brazier'&&!e.lit)||(e.k==='bell'&&!e.rung))if(d<2.4)near=e}
   if(near&&near.k==='item'&&near.item==='oil'&&Math.hypot(near.x-p.x,near.z-p.z)<.9)interact();
-  const ab=$('actB');ab.classList.toggle('on',!!near||!!G.dlg);$('actL').textContent=G.dlg?'Цааш':near?(near.k==='npc'?'Ярих':'Авах'):'';
+  const ab=$('actB');ab.classList.toggle('on',!!near||!!G.dlg);$('actL').textContent=G.dlg?'Цааш':near?({npc:'Ярих',brazier:'Асаах',bell:'Цохих'}[near.k]||'Авах'):'';
   // figure apparition
   for(const e of G.ents)if(e.k==='fig'&&!e.gone&&Math.hypot(e.x-p.x,e.z-p.z)<C*5){e.gone=true;scene.remove(e.m);sting();G.fx=1;say(G.i===0?'Тэнд... хэн нэгэн зогсож байсан.':'Улаан нөмрөгтэй хүн... алга болчихлоо.')}
   // ghosts
-  if(L.chant&&G.chant>0&&G.ghosts.length<3&&G.t>(G.nextSpawn||0)){const sp=[[1,10],[15,10],[8,11]][G.ghosts.length];const m=ghostM();m.position.set(sp[0]*C+1,0,sp[1]*C+1);scene.add(m);G.ghosts.push({x:sp[0]*C+1,z:sp[1]*C+1,m,spd:1.5,st:'chase',t:0,path:null});G.nextSpawn=G.t+7;tone(70,1.4,.2,'sawtooth',40)}
+  if(L.chant&&G.chant>0&&G.ghosts.length<3&&G.t>(G.nextSpawn||0)){const sp=[[1,10],[15,10],[8,11]][G.ghosts.length];spawnGhost(sp[0],sp[1],1.5,'chase');G.nextSpawn=G.t+7;tone(70,1.4,.2,'sawtooth',40)}
   let nearG=99;
+  const safe=G.ents.some(e=>e.k==='brazier'&&e.lit&&Math.hypot(e.x-p.x,e.z-p.z)<4.5);
   for(const g of G.ghosts){const d=Math.hypot(p.x-g.x,p.z-g.z);nearG=Math.min(nearG,d);g.t-=dt;
+    if(g.statue){v3.set(g.x,1.6,g.z).project(cam);g.seen=v3.z<1&&Math.abs(v3.x)<1&&Math.abs(v3.y)<1&&d<(G.lampOn?18:7)&&los(p.x,p.z,g.x,g.z);if(g.seen&&g.wasMoving&&d<10){tone(55,.3,.18,'square',40);G.fx=Math.max(G.fx,.4)}g.wasMoving=!g.seen}
     const sees=d<(G.lampOn?16:6)&&los(g.x,g.z,p.x,p.z);
     if(sees||L.chant)g.st='chase';else if(g.st==='chase'&&d>20)g.st='wander';
     let tx,tz;
@@ -308,11 +334,11 @@ function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;
     else if(g.t<=0||!g.path||!g.path.length){let c;for(let k=0;k<20;k++){const x=Math.floor(Math.random()*G.Wm),y=Math.floor(Math.random()*G.Hm);if(!cellSolid(x*C+1,y*C+1)){c=[x,y];break}}g.path=c?bfs(Math.floor(g.x/C),Math.floor(g.z/C),c[0],c[1]):null;g.t=6}
     if(g.path&&g.path.length){const[cx,cy]=g.path[0];tx=cx*C+C/2;tz=cy*C+C/2;if(Math.hypot(tx-g.x,tz-g.z)<.3)g.path.shift()}
     if(g.st==='chase'&&d<2.4&&los(g.x,g.z,p.x,p.z)){tx=p.x;tz=p.z}
-    let spd=g.spd*(g.st==='chase'?1:.5);
+    let spd=g.spd*(g.st==='chase'?1:.5);if(g.statue&&g.seen)spd=0;if(safe&&d<7)spd=-1.6;
     if(G.lampOn&&d<6.4&&L.chant)spd=-1.8;else if(G.lampOn&&d<4.4)spd*=.6;
     if(tx!==undefined){const a=Math.atan2(tz-g.z,tx-g.x);move(g,Math.cos(a)*spd*dt,Math.sin(a)*spd*dt,.25)}
-    g.m.position.set(g.x,.12+Math.sin(G.t*1.5+g.x)*.1,g.z);g.m.rotation.y=Math.atan2(p.x-g.x,p.z-g.z);ghostAnim(g,d,g.st==='chase');
-    if(d<.8&&!G.dead)return die()}
+    if(!(g.statue&&g.seen)){g.m.position.set(g.x,.12+Math.sin(G.t*1.5+g.x)*.1,g.z);g.m.rotation.y=Math.atan2(p.x-g.x,p.z-g.z);ghostAnim(g,d,g.st==='chase')}else g.m.visible=true;
+    if(d<.8&&!G.dead&&!safe)return die()}
   G.fear=Math.max(0,Math.min(1,G.fear+((nearG<12?1:-1)*dt*.6)));
   if(nearG<10&&G.t>(G.hb||0)){G.hb=G.t+(nearG<5?.5:.9);tone(48,.18,.35);setTimeout(()=>tone(44,.16,.28),180)}
   if(L.chant){const d=dc(G,8,1);if(d<1.9){if(!G.chant){say('Чичирсэн гараар судраа нээв... «Ом тарэ...»');G.nextSpawn=G.t+3}G.chant=Math.min(100,G.chant+dt*100/32);if(Math.floor(G.t*10)%30===0)chantTone()}else if(G.chant>0&&G.chant<100)G.chant=Math.max(1,G.chant-dt*4)}
@@ -321,18 +347,23 @@ function update(dt){const p=G.p,L=G.L;G.t+=dt;dt_=dt;
   if(L.done(G))return win()}
 function interact(){if(G.dlg)return nextDlg();if(!near)return;const e=near;
   if(e.k==='npc'){e.m.rotation.y=Math.atan2(G.p.x-e.x,G.p.z-e.z);if(!G.flags.talked)startDlg(NPCLINES,()=>{G.flags.talked=true;G.has.lamp=true;G.keep.lamp=true;G.lampOn=true;G.oil=100;$('lampB').hidden=false;pick();toast('Зул авлаа','Дэнлүү товчоор асааж, унтраана')});else startDlg([['Сахиул өвгөн','Хурдал. Шөнө урт биш.']])}
+  else if(e.k==='brazier'){if(G.oil<8){say('Зулын тос хүрэхгүй байна.');return}G.oil-=8;e.lit=true;const u=e.m.userData;u.f.visible=u.sp.visible=true;u.l.intensity=1.4;tone(330,.5,.12);nz(.4,1200,.08);const n=G.ents.filter(x=>x.k==='brazier'&&x.lit).length;say(n<4?`Зул асав (${n}/4). Гэрэлд нь сүнс ойртож чадахгүй.`:'Бүх зул асав. Хонгилын гарц нээгдлээ.')}
+  else if(e.k==='bell'){e.rung=true;bell();G.fx=.6;e.m.userData.swing=1;const n=G.ents.filter(x=>x.k==='bell'&&x.rung).length;say(n<3?`Хонх дуугарлаа (${n}/3)... хэн нэгэн сэрлээ.`:'Гурав дахь хонх. Тэд бүгд дуган руу явж байна. Яар!');
+    const far=[[1,13],[17,13],[1,1],[17,1]].sort((a,b)=>Math.hypot(b[0]*C-G.p.x,b[1]*C-G.p.z)-Math.hypot(a[0]*C-G.p.x,a[1]*C-G.p.z))[0];spawnGhost(far[0],far[1],1.7,'wander');setTimeout(()=>tone(70,1.4,.2,'sawtooth',40),600)}
   else if(e.k==='item'){e.got=true;scene.remove(e.m);pick();
     if(e.item==='oil'){G.oil=Math.min(100,G.oil+45);say('Зулын тос олдлоо. +45')}
     else{G.has[e.item]=true;G.keep[e.item]=true;
       if(e.item==='p1')say('«Ногоон Дарь эхийн магтаал» — эхний хуудас.');
       if(e.item==='p2'){say('Сүүлчийн хуудас... Ард минь хэн нэгэн амьсгалах шиг.');G.fx=1}
-      if(e.item==='beads'){say('Багшийн эрих. Гарт дулаахан.');bell()}}}}
+      if(e.item==='beads'){say('Багшийн эрих. Гарт дулаахан.');bell()}
+      if(e.item==='diary'){say('«1937 оны есдүгээр сар. Тэд маргааш ирнэ...» Залуу ламын тэмдэглэл.');G.fx=.8}}}}
 /* ================= render ================= */
 const v3=new THREE.Vector3();
 function render(){const p=G.p,L=G.L;const bob=Math.sin(G.step*Math.PI*2)*.04;
   cam.position.set(p.x,1.6+bob,p.z);cam.rotation.y=-p.a-Math.PI/2;cam.rotation.x=p.pitch;
   G.lamp.position.set(p.x+Math.cos(p.a)*.4,1.3,p.z+Math.sin(p.a)*.4);G.lamp.intensity=G.lampOn?2.3+Math.sin(G.t*13)*.12+Math.sin(G.t*31)*.08:0;
   if(G.snow){G.snow.position.set(p.x,0,p.z);const pa=G.snow.geometry.attributes.position;for(let k=0;k<pa.count;k++){let y=pa.getY(k)-.06,x=pa.getX(k)-.03;if(y<0){y=12;x=(Math.random()-.5)*30}if(x<-15)x+=30;pa.setY(k,y);pa.setX(k,x)}pa.needsUpdate=true}
+  for(const e of G.ents){if(e.k==='bell'&&e.m.userData.swing>0){const u=e.m.userData;u.swing=Math.max(0,u.swing-.006);u.hang.rotation.z=Math.sin(G.t*5)*.35*u.swing}if(e.k==='brazier'&&e.lit){e.m.userData.l.intensity=1.3+Math.sin(G.t*11+e.x)*.15;e.m.userData.f.scale.y=1.8+Math.sin(G.t*13+e.x)*.3}}
   for(const a of G.anim){if(a.userData.spin)a.userData.spin.rotation.y+=.02;if(a.userData.blink)a.userData.blink.visible=Math.floor(G.t*1.6)%2===0;if(a.userData.flames)a.userData.flames.forEach((f,k)=>f.scale.y=1.6+Math.sin(G.t*12+k)*.3);if(a.userData.light)a.userData.light.intensity=1+Math.sin(G.t*9)*.15}
   for(const e of G.ents){if(e.k==='item'&&!e.got){e.m.userData.m.rotation.y+=.03;e.m.userData.m.position.y=.9+Math.sin(G.t*2+e.bob)*.08}if(e.fire)e.fire.intensity=.8+Math.random()*.3}
   R.render(scene,cam);hud();if($('mapV').classList.contains('on'))drawMap()}
@@ -370,21 +401,21 @@ function resetTouch(){stick.id=null;look.id=null;lookDX=lookDY=0}
 function idleStick(){const s=$('stick');s.style.display='block';s.classList.add('idle');s.style.left='86px';s.style.top=(innerHeight-190)+'px';$('knob').style.transform=''}
 function startLevel(i,fresh){if(fresh)G=null;resetTouch();$('dlg').classList.remove('on');loadLevel(i);running=true;paused=false;$('ov').hidden=true;$('hud').hidden=false;idleStick();chapter(i);last=performance.now();requestAnimationFrame(loop);
   if(i>0)setTimeout(()=>toast('Явц хадгалагдлаа',`${i+1}-р хэсэгт хүрлээ`),1200);if(LEVELS[i].mapOn)setTimeout(()=>{if(G&&G.i===i&&running)toast('Зоорийн зураг олдлоо','«Зураг» товч · M')},5200);
-  const lines=[['Нэг хуруугаар зүүн доод талын дугуйгаар алх, нөгөө хуруугаар чирж эргэн хар.','Машин унтарлаа. Утсанд сүлжээ алга.','Хадан дээр хийд харагдаж байна.'],['Хашаанд гал асаж байна... хэн нэгэн байна.'],['Дэнлүү асаалттай бол харагдана. Гэхдээ бас намайг харна.'],['Энд бүр хүйтэн. Чийгийн үнэр.','Хананд хадаастай хуучин зоорийн зураг. «Зураг» товчоор нээ — явсан газар минь нээгдэнэ.'],['Уншлагыг дуусгах ёстой. Тэд ирж байна.']][i];
+  const lines=LEVELS[i].lines||[];
   lines.forEach((t,k)=>setTimeout(()=>{if(G&&G.i===i&&running&&!G.dlg)say(t)},1800+k*3600));if(i===2)setTimeout(()=>{if(G&&G.i===2&&running)bell()},6000)}
-function win(){G.won=true;running=false;const i=G.i;const un=ls.get('hk4_lv',1);if(i+2>un)ls.set('hk4_lv',Math.min(5,i+2));if(i===4)return ending();
+function win(){G.won=true;running=false;const i=G.i;const un=ls.get('hk4_lv',1);if(i+2>un)ls.set('hk4_lv',Math.min(LEVELS.length,i+2));if(i===LEVELS.length-1)return ending();
   bell();const n=i+1;showOv(`<div class="card"><div class="t" style="color:#bdbbc4;letter-spacing:.2em;font-size:12px">${n}-Р ХЭСЭГ ДУУСЛАА</div><div class="title t" style="font-size:40px;margin:10px 0">${LEVELS[i].name}</div><p style="color:#bdbbc4">Бичлэгийн хугацаа: ${fmt(G.t)}</p><div class="menu" style="margin-top:20px"><button class="mi t" id="nx">${n+1}-р хэсэг · ${LEVELS[n].name}<small>${LEVELS[n].sub}</small></button><button class="mi" id="mm">Цэс</button></div></div>`);
   $('nx').onclick=()=>startLevel(n);$('mm').onclick=menu}
 const FACE=`<svg viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="fg" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#b8c0cc"/><stop offset="1" stop-color="#3a414e"/></radialGradient><radialGradient id="ey" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff3a2a"/><stop offset="1" stop-color="#ff000000"/></radialGradient></defs><g transform="rotate(14 100 120)"><path d="M20 260q4-120 80-150 76 30 80 150z" fill="#4a1010"/><path d="M60 250l20-90M140 250l-18-92" stroke="#2a0606" stroke-width="6"/><ellipse cx="100" cy="92" rx="46" ry="74" fill="url(#fg)"/><ellipse cx="80" cy="78" rx="14" ry="11" fill="#000"/><ellipse cx="120" cy="78" rx="14" ry="11" fill="#000"/><circle cx="80" cy="78" r="12" fill="url(#ey)"/><circle cx="120" cy="78" r="12" fill="url(#ey)"/><path d="M88 112q12-6 24 0l-4 60q-8 6-16 0z" fill="#000"/><path d="M72 40q28-14 56 0" stroke="#5a6070" stroke-width="3" fill="none"/></g></svg>`;
 function die(){G.dead=true;running=false;const s=$('scare');s.innerHTML=FACE;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');sting();try{navigator.vibrate&&navigator.vibrate([100,50,200])}catch(e){}
-  setTimeout(()=>{s.classList.remove('on');showOv(`<div class="card"><div class="big t">БИЧЛЭГ ТАСАРЛАА</div><p style="color:#bdbbc4">${G.i+1}-р хэсэг · ${LEVELS[G.i].name}</p><p style="color:#8b8a92;font-size:13px">Зөвлөгөө: сүнс дэнлүүний гэрлийг холоос хардаг. Харанхуйд нуугдаж, тосоо хэмнээрэй.${G.L.chant?' Уншлагын үеэр ойртсон сүнс рүү дэнлүүгээ асааж түлх.':''}</p><div class="menu" style="margin-top:20px"><button class="mi t" id="rt">Дахин оролдох</button><button class="mi" id="mm">Цэс</button></div></div>`);$('rt').onclick=()=>startLevel(G.i);$('mm').onclick=menu},1000)}
+  setTimeout(()=>{s.classList.remove('on');showOv(`<div class="card"><div class="big t">БИЧЛЭГ ТАСАРЛАА</div><p style="color:#bdbbc4">${G.i+1}-р хэсэг · ${LEVELS[G.i].name}</p><p style="color:#8b8a92;font-size:13px">Зөвлөгөө: сүнс дэнлүүний гэрлийг холоос хардаг. Харанхуйд нуугдаж, тосоо хэмнээрэй.${G.L.chant?' Уншлагын үеэр ойртсон сүнс рүү дэнлүүгээ асааж түлх.':''}${G.ghosts.some(x=>x.statue)?' Номын сангийн сүнсийг харж байхад хөдөлдөггүй — нүдээ бүү салга, ухарч яв.':''}${G.ents.some(x=>x.k==='brazier')?' Асаасан зулын дэргэд сүнс ойртож чадахгүй.':''}</p><div class="menu" style="margin-top:20px"><button class="mi t" id="rt">Дахин оролдох</button><button class="mi" id="mm">Цэс</button></div></div>`);$('rt').onclick=()=>startLevel(G.i);$('mm').onclick=menu},1000)}
 function showOv(h){$('hud').hidden=true;$('mapV').classList.remove('on');$('stick').style.display='none';const o=$('ov');o.innerHTML=h;o.hidden=false;o.onclick=null;o.style.background=''}
 function cards(lines,done){let k=0;const show=()=>{if(k>=lines.length)return done();showOv(`<div class="card"><div class="intro t">${lines[k]}</div></div><div class="tap">Үргэлжлүүлэхийн тулд дарна уу</div>`);setTimeout(()=>{$('ov').onclick=()=>{k++;audio();show()}},250)};show()}
 function ending(){bell();cards(['Сүүлчийн үг дуусахад бүх зул нэгэн зэрэг асав.','Ламын дүрс эрихийг аваад толгой бөхийлгөв.<br><br><i>«Баярлалаа, буянтан минь. Одоо бид амарна.»</i>','Үүр цайхад хашаанд гал унтарсан байв.<br>Сахиул өвгөн алга.','Хожим тосгоны настан хэлсэн:<br><i>«Тэр хийдийн сүүлчийн сахиул 1937 онд өнгөрсөн юм даа.»</i>','<span style="color:#e8a33d">ТӨГСГӨЛ</span><br><br>Бичлэг энд дуусна.'],()=>{ls.set('hk4_done',true);menu()})}
 function menu(){running=false;paused=false;const un=ls.get('hk4_lv',1),done=ls.get('hk4_done',false);
   showOv(`<div class="card"><div class="title t">ХАР ХАДНЫ<br>ХИЙД</div><div class="tag t">Монгол аймшгийн бичлэг</div><div class="menu">
   <button class="mi t" id="play">${un>1?'Үргэлжлүүлэх':'Тоглох'}<small>${un>1?`${un}-р хэсэг · ${LEVELS[un-1].name}`:'Шуурганы шөнө эхэлнэ'}</small></button>
-  <button class="mi" id="lvls">Хэсгүүд<small>${un}/5 нээгдсэн${done?' · дууссан':''}</small></button>
+  <button class="mi" id="lvls">Хэсгүүд<small>${un}/${LEVELS.length} нээгдсэн${done?' · дууссан':''}</small></button>
   <button class="mi" id="snd">Дуу: ${soundOn?'асаалттай':'унтраалттай'}<small>Чихэвчтэй тоглохыг зөвлөе</small></button>
   <button class="mi" id="help">Удирдлага<small>Джойстик · гүйх · дэнлүү · ▶</small></button></div><div class="foot t">ТОГЛУУЛАХ ▸ 2003.12.14</div></div>`);$('ov').style.background='rgba(0,0,0,.5)';
   $('play').onclick=()=>{audio();if(un>1)startLevel(un-1,true);else cards(['2003 оны 12-р сарын 14','Өвөрхангай аймаг,<br>Хар хадны хийд','1937 оноос хойш<br>хэн ч ном уншаагүй хийд','Тэр шөнө бүх зүйл эхэлсэн.'],()=>startLevel(0,true))};
