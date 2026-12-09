@@ -7,295 +7,345 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2b1a10;--cream:#fff7e8;--red:#c8302a;--blue:#1f5fae;--gold:#f2b632;--sky:#bfe3ff}
+:root{--ink:#2b1a10;--cream:#fff7e8;--red:#c8302a;--blue:#1f5fae;--gold:#f2b632;--F:Rubik,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-body{font:16px/1.4 Rubik,system-ui,sans-serif;color:var(--ink);background:#0d2a52}
-#app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden;background:linear-gradient(#9fd2ff,#e8f5ff 55%,#fff 56%,#eef4fa)}
+body{font:16px/1.4 var(--F);color:var(--ink);background:#0d2a52}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#bfe3ff}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:absolute;inset:0;pointer-events:none}
+#ui .pe,#ui button,#ui a,#ui .card,#ui .top,#ui .panel,#ui .ov,#ui input{pointer-events:auto}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px}
+.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:linear-gradient(#1f5fae,#1f5faed0)}
 .top h2{flex:1;margin:0;font-size:19px;font-weight:800;color:#fff;text-shadow:0 2px 0 #0004}
 .chip{background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;box-shadow:0 2px 0 #0002}
-.ib{width:44px;height:44px;border:0;border-radius:12px;background:#fff;font:800 18px Rubik,system-ui,sans-serif;box-shadow:0 3px 0 #0003}
-.btn{display:block;width:100%;min-height:52px;border:0;border-radius:16px;font:800 17px Rubik,sans-serif;color:#fff;background:var(--red);box-shadow:0 5px 0 #8a1c18;margin:10px 0;cursor:pointer}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:#fff;font:800 18px var(--F);box-shadow:0 3px 0 #0003;cursor:pointer}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:16px;font:800 17px var(--F);color:#fff;background:var(--red);box-shadow:0 5px 0 #8a1c18;margin:10px 0;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a1c18}
-.btn.b{background:var(--blue);box-shadow:0 5px 0 #123e75}.btn.g{background:#2f9e5a;box-shadow:0 5px 0 #1d6b3b}.btn.w{background:#fff;color:var(--ink);box-shadow:0 5px 0 #0003}
+.btn:disabled{opacity:.55}
+.btn.g{background:#2f9e5a;box-shadow:0 5px 0 #1d6b3b}.btn.w{background:#fff;color:var(--ink);box-shadow:0 5px 0 #0003}
 .card{background:var(--cream);border-radius:22px;padding:18px;box-shadow:0 8px 0 #0002,0 0 0 3px #e8cf9a inset}
 .pat{height:12px;background:repeating-linear-gradient(90deg,var(--red) 0 12px,var(--gold) 12px 16px,var(--blue) 16px 28px,var(--gold) 28px 32px);border-radius:6px}
 .fact{font-size:15px;background:#fff;border-left:5px solid var(--gold);padding:10px 12px;border-radius:10px;margin:10px 0}
-.stage{position:relative;flex:1;overflow:hidden}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-.hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;font-weight:700;color:#5a3a20;pointer-events:none;text-shadow:0 1px 0 #fff}
+.hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 #0007;pointer-events:none}
 .mlist{display:grid;gap:8px;margin-top:8px}
-.mi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fff;border:0;font:600 15px Rubik,system-ui,sans-serif;text-align:left;box-shadow:0 3px 0 #0002;color:var(--ink)}
+.mi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#fffffff0;border:0;font:600 15px var(--F);text-align:left;box-shadow:0 3px 0 #0002;color:var(--ink);cursor:pointer}
 .mi .ic{font-size:26px;width:36px;text-align:center}.mi b{display:block}.mi small{color:#8a6a4a}
 .mi .st{margin-left:auto;color:var(--gold);font-size:16px;letter-spacing:1px;white-space:nowrap}
-.mi[disabled]{opacity:.45}
-.ov{position:absolute;inset:0;background:#0d1a3acc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.mi[disabled]{opacity:.5}
+.ov{position:absolute;inset:0;background:#0d1a3aaa;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
 .ov .card{width:100%;max-height:92%;overflow:auto}
 .stars{font-size:38px;letter-spacing:4px;text-align:center;color:var(--gold);text-shadow:0 2px 0 #a06a10}
-.big{font:800 30px Rubik,system-ui,sans-serif;margin:4px 0 2px;text-align:center}
-.opts{display:grid;gap:10px;padding:0 14px}
-.opt{min-height:56px;border:0;border-radius:14px;background:#fff;font:700 16px Rubik,system-ui,sans-serif;box-shadow:0 4px 0 #0002;color:var(--ink);padding:8px 12px}
+.big{font:800 30px var(--F);margin:4px 0 2px;text-align:center}
+.panel{position:absolute;left:0;right:0;bottom:0;padding:16px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(#fff7e800,#fff7e8f2 22px)}
+.opts{display:grid;gap:9px}
+.opt{min-height:54px;border:0;border-radius:14px;background:#fff;font:700 16px var(--F);box-shadow:0 4px 0 #0002;color:var(--ink);padding:8px 12px;cursor:pointer}
 .opt.ok{background:#bff0c8}.opt.no{background:#ffc9c4}
-.bar{height:10px;background:#0002;border-radius:9px;overflow:hidden;margin:0 14px}.bar i{display:block;height:100%;background:var(--red);transition:width .1s linear}
-.toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:800 34px Rubik,system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #0005;pointer-events:none;animation:pop .7s ease-out forwards;z-index:30;white-space:nowrap}
+.bar{height:10px;background:#0003;border-radius:9px;overflow:hidden;margin:8px 14px 0}.bar i{display:block;height:100%;background:var(--gold);transition:width .1s linear}
+.q{margin:10px 14px 0;padding:10px 14px;border-radius:14px;background:#fff7e8f0;font-weight:700;text-align:center;box-shadow:0 3px 0 #0002}
+.toast{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font:800 34px var(--F);color:#fff;text-shadow:0 3px 0 #0006;pointer-events:none;animation:pop .75s ease-out forwards;z-index:30;white-space:nowrap}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
-.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(30px,110vh)}}
-.title{font:800 54px/1 Rubik,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 4px 0 var(--red),0 8px 0 #0003;margin:0}
-.sub{color:#fff;text-align:center;font-weight:700;text-shadow:0 2px 0 #0004}
-.steps{display:grid;gap:8px;padding:0 14px}
-.stp{min-height:54px;border:0;border-radius:14px;background:#fff;font:600 15px Rubik,system-ui,sans-serif;text-align:left;padding:8px 12px;box-shadow:0 3px 0 #0002;color:var(--ink)}
-.stp.done{background:#bff0c8;opacity:.75}.stp .n{display:inline-block;min-width:26px;font-weight:800;color:var(--red)}
-.who{display:flex;justify-content:center;align-items:flex-end;gap:18px;height:230px}
-.who figure{margin:0;text-align:center;font-weight:700;font-size:14px}
-.who figure small{display:block;color:#8a6a4a;font-weight:500}
-@media (max-height:640px){.who{height:180px}.who svg{height:150px}}
+.title{font:800 56px/1 var(--F);color:#fff;text-align:center;text-shadow:0 4px 0 var(--red),0 8px 0 #0003;margin:0}
+.sub{color:#fff;text-align:center;font-weight:700;text-shadow:0 2px 0 #0005}
+.steps{display:grid;gap:7px;max-height:52vh;overflow:auto}
+.stp{min-height:50px;border:0;border-radius:14px;background:#fff;font:600 15px var(--F);text-align:left;padding:8px 12px;box-shadow:0 3px 0 #0002;color:var(--ink);cursor:pointer}
+.stp.done{background:#bff0c8;opacity:.8}.stp .n{display:inline-block;min-width:26px;font-weight:800;color:var(--red)}
+.dice{display:flex;justify-content:center;gap:8px;min-height:30px;flex-wrap:wrap}.dice span{background:#fff;border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px;box-shadow:0 2px 0 #0002}
+.load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 22px var(--F);background:#1f5fae}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><canvas id="gl"></canvas><div id="ui"><div class="load">Цагаан сар ачаалж байна…</div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
-const $=s=>document.querySelector(s),app=$('#app');
+const $=s=>document.querySelector(s),app=$('#app'),UI=$('#ui');
+if(!window.THREE){UI.innerHTML='<div class="load" style="padding:20px;text-align:center">3D сан ачаалагдсангүй. Интернэтээ шалгаад дахин нээнэ үү.</div>';return}
 const ls={get:(k,d)=>{try{const v=localStorage.getItem('ts1_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('ts1_'+k,JSON.stringify(v))}catch(e){}}};
-const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* ---------- sound ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ================= sound ================= */
 let AC=null,snd=ls.get('snd',true);
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d=.15,v=.12,t='triangle',f2){if(!snd)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.setValueAtTime(f,a.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d+.02)}
-const good=()=>{tone(660,.12);setTimeout(()=>tone(990,.16),70)},bad=()=>tone(180,.25,.14,'sawtooth',110),tick=()=>tone(1200,.04,.05,'square');
+const good=()=>{tone(660,.12);setTimeout(()=>tone(990,.16),70)},bad=()=>tone(180,.25,.14,'sawtooth',110),tick=()=>tone(1200,.04,.05,'square'),clack=()=>tone(900+Math.random()*500,.05,.08,'square',400);
 function fanfare(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,.12),i*110))}
-function toast(t,c='#fff'){const d=document.createElement('div');d.className='toast';d.textContent=t;d.style.color=c;app.appendChild(d);setTimeout(()=>d.remove(),750)}
-function snow(n=26){return `<div class="snow">${Array.from({length:n},()=>`<i style="left:${R(0,100)}%;animation-duration:${R(6,14)}s;animation-delay:${-R(0,14)}s;transform:scale(${R(.4,1.2)})"></i>`).join('')}</div>`}
-/* ---------- art ---------- */
-const SKIN=['#f1c79e','#e2b086','#d39a6e'];
-function person({deel='#1f5fae',belt='#f2b632',age='adult',hat=false,hair='#2a1a10',arms='down',w=110,h=200}={}){
-  const old=age==='old',kid=age==='kid',sk=SKIN[old?1:0],sc=kid?.82:1;
-  const armsSvg=arms==='under'?`<path d="M30 112 Q55 126 82 112" stroke="${deel}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="82" cy="112" r="7" fill="${sk}"/><circle cx="30" cy="112" r="7" fill="${sk}"/>`
-   :arms==='over'?`<path d="M30 104 Q55 92 82 104" stroke="${deel}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="82" cy="104" r="7" fill="${sk}"/><circle cx="30" cy="104" r="7" fill="${sk}"/>`
-   :arms==='give'?`<path d="M34 110 Q60 118 86 108" stroke="${deel}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="88" cy="107" r="7" fill="${sk}"/><rect x="82" y="92" width="12" height="16" rx="4" fill="#3aa58a"/><rect x="84" y="88" width="8" height="6" rx="2" fill="#c8302a"/>`
-   :`<path d="M30 96 L22 150 M80 96 L88 150" stroke="${deel}" stroke-width="13" stroke-linecap="round"/><circle cx="22" cy="152" r="7" fill="${sk}"/><circle cx="88" cy="152" r="7" fill="${sk}"/>`;
-  return `<svg viewBox="0 0 110 200" width="${w*sc}" height="${h*sc}" aria-hidden="true">
-  <path d="M30 88 Q55 78 80 88 L92 188 Q55 196 18 188 Z" fill="${deel}"/>
-  <path d="M55 86 Q66 100 70 116" stroke="#0002" stroke-width="3" fill="none"/><path d="M48 86 Q56 96 70 100" stroke="${belt}" stroke-width="3" fill="none" opacity=".8"/>
-  <rect x="24" y="128" width="62" height="10" rx="3" fill="${belt}"/>
-  <rect x="22" y="186" width="26" height="12" rx="4" fill="#5a2a14"/><rect x="62" y="186" width="26" height="12" rx="4" fill="#5a2a14"/>
-  ${armsSvg}
-  <rect x="47" y="70" width="16" height="16" fill="${sk}"/>
-  <ellipse cx="55" cy="52" rx="22" ry="25" fill="${sk}"/>
-  ${old?`<path d="M38 40 Q55 30 72 40" stroke="#ddd" stroke-width="5" fill="none"/><path d="M42 66 Q55 74 68 66" stroke="#eee" stroke-width="4" fill="none"/>`:`<path d="M33 46 Q34 24 55 24 Q76 24 77 46 Q66 34 55 36 Q44 34 33 46Z" fill="${hair}"/>`}
-  <circle cx="47" cy="52" r="2.6" fill="#2a1a10"/><circle cx="63" cy="52" r="2.6" fill="#2a1a10"/><path d="M48 63 Q55 67 62 63" stroke="#a0442a" stroke-width="2.4" fill="none"/>
-  <circle cx="42" cy="59" r="4" fill="#f08a7a" opacity=".5"/><circle cx="68" cy="59" r="4" fill="#f08a7a" opacity=".5"/>
-  ${hat?`<path d="M30 36 Q55 4 80 36 Z" fill="#c8302a"/><rect x="28" y="33" width="54" height="8" rx="4" fill="#6a3a1a"/><circle cx="55" cy="10" r="5" fill="#f2b632"/>`:''}
-  </svg>`}
-function gerSvg(w=200){return `<svg viewBox="0 0 200 130" width="${w}" aria-hidden="true"><ellipse cx="100" cy="124" rx="96" ry="6" fill="#0001"/><rect x="18" y="62" width="164" height="60" fill="#fbf6ea"/><path d="M12 64 Q100 0 188 64Z" fill="#f4eedf"/><path d="M12 64 Q100 0 188 64" stroke="#c8302a" stroke-width="4" fill="none"/>
- <rect x="18" y="80" width="164" height="5" fill="#c8302a" opacity=".85"/><rect x="18" y="104" width="164" height="5" fill="#c8302a" opacity=".85"/><rect x="84" y="78" width="32" height="44" rx="2" fill="#e8642a"/><path d="M100 82 v36 M88 100 h24" stroke="#f2b632" stroke-width="3"/><rect x="94" y="4" width="12" height="20" fill="#555"/></svg>`}
-/* ---------- stages ---------- */
+function toast(t,c='#fff'){const d=document.createElement('div');d.className='toast';d.textContent=t;d.style.color=c;UI.appendChild(d);setTimeout(()=>d.remove(),780)}
+/* ================= 3D core ================= */
+const T=THREE,R3=new T.WebGLRenderer({canvas:$('#gl'),antialias:true});
+R3.setPixelRatio(Math.min(2,devicePixelRatio||1));R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
+const cam=new T.PerspectiveCamera(45,1,.1,400);let scene=new T.Scene(),upd=null,tapFn=null,camShift=0,sceneKind='',snowP=null;
+function resize(){const w=app.clientWidth,h=app.clientHeight;R3.setSize(w,h,false);cam.aspect=w/h;if(camShift)cam.setViewOffset(w,h,0,h*camShift,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+function shift(f){camShift=f;resize()}
+addEventListener('resize',resize);resize();
+let last=performance.now(),TT=0;
+(function frameLoop(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;TT+=dt;try{if(snowP)snowFall(dt);if(upd)upd(dt);R3.render(scene,cam)}catch(e){console.error(e)}requestAnimationFrame(frameLoop)})(last);
+function camAt(px,py,pz,tx,ty,tz){const k=Math.max(1,.8/cam.aspect);cam.position.set(tx+(px-tx)*k,ty+(py-ty)*k,tz+(pz-tz)*k);cam.lookAt(tx,ty,tz)}
+const ray=new T.Raycaster(),nd=new T.Vector2();
+$('#gl').addEventListener('pointerdown',e=>{e.preventDefault();if(!tapFn)return;const r=$('#gl').getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(nd,cam);tapFn(ray,e)});
+const lam=(c,o={})=>new T.MeshLambertMaterial({color:c,...o});
+function M(geo,mat,x=0,y=0,z=0,sh=true){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;return m}
+function ctex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(rx!==1||ry!==1){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}t.anisotropy=4;return t}
+/* ---- textures ---- */
+const TX={};
+TX.lattice=ctex(256,128,(g,w,h)=>{g.fillStyle='#f3e4c8';g.fillRect(0,0,w,h);g.strokeStyle='#b0703a';g.lineWidth=5;for(let i=-h;i<w+h;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();g.beginPath();g.moveTo(i+h,0);g.lineTo(i,h);g.stroke()}g.fillStyle='#c8302a';g.fillRect(0,0,w,10);g.fillRect(0,h-10,w,10)},8,1);
+TX.roof=ctex(512,64,(g,w,h)=>{g.fillStyle='#f6ecd6';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#e07a2a';g.fillRect(x,0,6,h)}},4,1);
+TX.carpet=ctex(512,512,(g,w,h)=>{g.fillStyle='#a8231e';g.fillRect(0,0,w,h);g.strokeStyle='#f2b632';g.lineWidth=14;g.beginPath();g.arc(w/2,h/2,230,0,7);g.stroke();g.strokeStyle='#1f5fae';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,205,0,7);g.stroke();
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;g.fillStyle=k%2?'#f2b632':'#1f5fae';g.beginPath();g.arc(w/2+Math.cos(a)*150,h/2+Math.sin(a)*150,18,0,7);g.fill()}g.fillStyle='#f2b632';g.beginPath();g.arc(w/2,h/2,70,0,7);g.fill();g.fillStyle='#c8302a';g.beginPath();g.arc(w/2,h/2,46,0,7);g.fill();g.strokeStyle='#f2b632';g.lineWidth=6;for(let k=0;k<4;k++){g.beginPath();g.arc(w/2,h/2,20+k*6,k,k+3);g.stroke()}});
+TX.boov=ctex(256,128,(g,w,h)=>{g.fillStyle='#e0a95e';g.fillRect(0,0,w,h);for(let x=24;x<w;x+=52)for(let y=28;y<h;y+=72){g.strokeStyle='#a86a28';g.lineWidth=5;g.beginPath();g.arc(x,y,17,0,7);g.stroke();g.beginPath();g.moveTo(x-10,y);g.lineTo(x+10,y);g.moveTo(x,y-10);g.lineTo(x,y+10);g.stroke()}for(let i=0;i<400;i++){g.fillStyle='rgba(120,70,20,.12)';g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+TX.boovS=ctex(64,32,(g,w,h)=>{g.fillStyle='#d4954a';g.fillRect(0,0,w,h);g.fillStyle='#e8b874';g.fillRect(0,0,w,8)});
+TX.compass=ctex(512,512,(g,w,h)=>{g.fillStyle='#fff7e8';g.fillRect(0,0,w,h);g.strokeStyle='#c8302a';g.lineWidth=18;g.beginPath();g.arc(256,256,236,0,7);g.stroke();g.strokeStyle='#1f5fae';g.lineWidth=8;g.beginPath();g.arc(256,256,206,0,7);g.stroke();for(let k=0;k<32;k++){const a=k/32*Math.PI*2;g.strokeStyle='#8a6a4a';g.lineWidth=k%4?2:6;g.beginPath();g.moveTo(256+Math.cos(a)*190,256+Math.sin(a)*190);g.lineTo(256+Math.cos(a)*(k%4?172:150),256+Math.sin(a)*(k%4?172:150));g.stroke()}g.fillStyle='#f2b632';g.beginPath();g.arc(256,256,26,0,7);g.fill()});
+function sideTex(name,draw){return ctex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,60,10,64,64,80);gr.addColorStop(0,'#fff6e0');gr.addColorStop(1,'#d9c49a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#a8895a';g.fillStyle='#a8895a';g.lineWidth=5;draw(g);g.fillStyle='#6a4a2a';g.font='700 20px Rubik,sans-serif';g.textAlign='center';g.fillText(name,64,118)})}
+TX.morin=sideTex('МОРЬ',g=>{g.beginPath();g.moveTo(30,50);g.lineTo(98,50);g.stroke();g.beginPath();g.moveTo(40,70);g.quadraticCurveTo(64,40,88,70);g.stroke()});
+TX.temee=sideTex('ТЭМЭЭ',g=>{g.beginPath();g.ellipse(64,58,32,20,0,0,7);g.stroke();g.beginPath();g.arc(64,58,6,0,7);g.fill()});
+TX.honi=sideTex('ХОНЬ',g=>{g.beginPath();g.arc(64,64,30,Math.PI,0);g.stroke();g.beginPath();g.arc(64,64,18,Math.PI,0);g.stroke()});
+TX.yamaa=sideTex('ЯМАА',g=>{g.beginPath();g.arc(64,40,30,0,Math.PI);g.stroke();g.beginPath();g.moveTo(44,74);g.lineTo(84,74);g.stroke()});
+TX.bone=ctex(32,32,(g,w,h)=>{g.fillStyle='#e6d3aa';g.fillRect(0,0,w,h)});
+/* ---- builders ---- */
+function snowfield(n=500){const geo=new T.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=R(-25,25);p[i*3+1]=R(0,18);p[i*3+2]=R(-25,25)}geo.setAttribute('position',new T.BufferAttribute(p,3));snowP=new T.Points(geo,new T.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9}));scene.add(snowP)}
+function snowFall(dt){const a=snowP.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(1.2+(i%5)*.25);if(y<0)y=18;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(TT+i)*dt*.3)}a.needsUpdate=true}
+function newScene(kind){scene=new T.Scene();sceneKind=kind;snowP=null;upd=null;tapFn=null;shift(0);return scene}
+function lights(sky,ground,hi,dcol,di,ss=12){scene.add(new T.HemisphereLight(sky,ground,hi));const d=new T.DirectionalLight(dcol,di);d.position.set(10,18,9);d.castShadow=true;d.shadow.mapSize.set(1024,1024);const c=d.shadow.camera;c.left=c.bottom=-ss;c.right=c.top=ss;c.near=1;c.far=60;d.shadow.bias=-.0008;scene.add(d,d.target);return d}
+function outdoor(mode='day'){const col=mode==='night'?0x101c40:mode==='dawn'?0xffb98a:0xa8d6ff;scene.background=new T.Color(col);scene.fog=new T.Fog(col,28,95);
+  lights(mode==='night'?0x8aa0e0:0xffffff,mode==='night'?0x1a2448:0xc8d6ea,mode==='night'?.55:.85,mode==='night'?0xa8b8ff:mode==='dawn'?0xffcf9a:0xfff6e8,mode==='night'?.35:.8);
+  const gr=M(new T.CircleGeometry(160,40),lam(mode==='night'?0xc8d4f0:0xf4f8fc),0,0,0,false);gr.rotation.x=-Math.PI/2;scene.add(gr);
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2+R(-.1,.1),r=R(55,80),h=R(9,20),rad=R(10,18);const m=M(new T.ConeGeometry(rad,h,6),lam(mode==='night'?0x34447a:0x8aa6d4,{flatShading:true}),Math.cos(a)*r,h/2-1,Math.sin(a)*r,false);m.rotation.y=R(0,3);scene.add(m);const cap=M(new T.ConeGeometry(rad*.38,h*.38,6),lam(0xffffff,{flatShading:true}),m.position.x,h-1-h*.19,m.position.z,false);cap.rotation.y=m.rotation.y;scene.add(cap)}
+  if(mode==='night'){const sg=new T.BufferGeometry(),p=[];for(let i=0;i<400;i++){const a=R(0,6.28),b=R(.1,1.2),r=120;p.push(Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r,Math.sin(a)*Math.cos(b)*r)}sg.setAttribute('position',new T.Float32BufferAttribute(p,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.6,fog:false})));scene.add(M(new T.SphereGeometry(4,20,14),new T.MeshBasicMaterial({color:0xfff4c8,fog:false}),-30,42,-80,false))}
+  if(mode==='dawn')scene.add(M(new T.SphereGeometry(6,20,14),new T.MeshBasicMaterial({color:0xfff0a0,fog:false}),30,8,-90,false));
+  snowfield()}
+function interior(){scene.background=new T.Color(0x2a1810);lights(0xfff0d8,0x5a3020,.75,0xffe8c8,.55,8);const pl=new T.PointLight(0xffb060,.7,18,1.6);pl.position.set(0,3.2,0);scene.add(pl);
+  scene.add(M(new T.CylinderGeometry(7,7,3,40,1,true),lam(0xffffff,{map:TX.lattice,side:T.BackSide}),0,1.5,0,false));
+  scene.add(M(new T.CylinderGeometry(1.1,7,2.4,40,1,true),lam(0xffffff,{map:TX.roof,side:T.BackSide}),0,4.2,0,false));
+  const toono=M(new T.TorusGeometry(1.1,.12,8,24),lam(0xe07a2a),0,5.4,0,false);toono.rotation.x=Math.PI/2;scene.add(toono);const sky=M(new T.CircleGeometry(1.05,24),new T.MeshBasicMaterial({color:0xbfe3ff,side:T.DoubleSide}),0,5.45,0,false);sky.rotation.x=Math.PI/2;scene.add(sky);
+  const fl=M(new T.CircleGeometry(7,40),lam(0x6a4020),0,0,0,false);fl.rotation.x=-Math.PI/2;scene.add(fl);const cp=M(new T.CircleGeometry(4.6,40),lam(0xffffff,{map:TX.carpet}),0,.01,0,false);cp.rotation.x=-Math.PI/2;scene.add(cp);
+  [-.9,.9].forEach(x=>scene.add(M(new T.CylinderGeometry(.09,.09,5.4,8),lam(0xe07a2a),x,2.7,-3.4)));
+  scene.add(M(new T.BoxGeometry(2.2,1.1,.9),lam(0xe07a2a),0,.55,-6.2));scene.add(M(new T.BoxGeometry(2.3,.1,1),lam(0xf2b632),0,1.12,-6.2))}
+function ger(s=1){const g=new T.Group();g.add(M(new T.CylinderGeometry(2.4,2.4,1.7,32),lam(0xfbf6ea),0,.85,0));g.add(M(new T.ConeGeometry(2.6,1.1,32),lam(0xf4eedf),0,2.25,0));
+  [.4,1.3].forEach(y=>g.add(M(new T.CylinderGeometry(2.42,2.42,.12,32),lam(0xc8302a),0,y,0,false)));const band=M(new T.TorusGeometry(2.45,.07,6,32),lam(0xc8302a),0,1.72,0,false);band.rotation.x=Math.PI/2;g.add(band);
+  g.add(M(new T.BoxGeometry(.9,1.3,.1),lam(0xe8642a),0,.65,2.38));g.add(M(new T.BoxGeometry(.06,1.1,.04),lam(0xf2b632),0,.7,2.44,false));g.add(M(new T.CylinderGeometry(.08,.08,1.1,8),lam(0x555555),.5,2.8,-.3));g.scale.setScalar(s);return g}
+const SKIN=0xf0c49a,SKINO=0xe0ad82;
+function person({deel=0x1f5fae,belt=0xf2b632,age='adult',hat=false,hair=0x2a1a10}={}){const g=new T.Group(),u=g.userData,old=age==='old',kid=age==='kid',sk=old?SKINO:SKIN,dm=lam(deel);
+  g.add(M(new T.CylinderGeometry(.3,.52,1.3,14),dm,0,.92,0));g.add(M(new T.CylinderGeometry(.33,.35,.14,14),lam(belt),0,1.12,0));
+  const coll=M(new T.BoxGeometry(.06,.5,.02),lam(belt),.12,1.35,.3,false);coll.rotation.z=.5;g.add(coll);
+  [-.15,.15].forEach(x=>{g.add(M(new T.BoxGeometry(.18,.3,.34),lam(0x7a2a14),x,.15,.03));const toe=M(new T.BoxGeometry(.14,.1,.1),lam(0x7a2a14),x,.27,.22);toe.rotation.x=-.6;g.add(toe)});
+  g.add(M(new T.SphereGeometry(.31,14,10),dm,0,1.55,0));g.add(M(new T.CylinderGeometry(.1,.1,.15,8),lam(sk),0,1.82,0));
+  const head=new T.Group();head.position.y=2.07;g.add(head);u.head=head;head.add(M(new T.SphereGeometry(.27,16,12),lam(sk)));
+  [-.1,.1].forEach(x=>{head.add(M(new T.SphereGeometry(.035,6,6),lam(0x2a1a10),x,.03,.25,false));head.add(M(new T.SphereGeometry(.05,6,6),lam(0xf09080),x*1.5,-.07,.22,false))});
+  const sm=M(new T.TorusGeometry(.06,.015,4,8,Math.PI),lam(0x9a3a2a),0,-.09,.25,false);sm.rotation.z=Math.PI;head.add(sm);
+  if(old){const be=M(new T.ConeGeometry(.12,.22,8),lam(0xeeeeee),0,-.27,.17,false);be.rotation.x=Math.PI;head.add(be)}
+  if(!hat){const hr=M(new T.SphereGeometry(.285,14,10,0,Math.PI*2,0,Math.PI*.5),lam(old?0xdddddd:hair),0,.03,-.02,false);hr.rotation.x=-.25;head.add(hr)}
+  if(hat){head.add(M(new T.CylinderGeometry(.3,.33,.09,16),lam(0x6a3a1a),0,.2,0));head.add(M(new T.ConeGeometry(.25,.36,16),lam(0xc8302a),0,.42,0));head.add(M(new T.SphereGeometry(.05,8,8),lam(0xf2b632),0,.62,0))}
+  u.arms=[-1,1].map(sd=>{const a=new T.Group();a.position.set(sd*.36,1.6,0);a.add(M(new T.CylinderGeometry(.09,.08,.62,8),dm,0,-.31,0));const hd=M(new T.SphereGeometry(.085,8,8),lam(sk),0,-.65,0);a.add(hd);a.userData.hand=hd;a.rotation.z=sd*.14;g.add(a);return a});
+  u.tgt={l:[0,-.14],r:[0,.14]};g.userData.seed=Math.random()*9;if(kid)g.scale.setScalar(.72);return g}
+function setPose(p,kind){const t=p.userData.tgt;if(kind==='under'){t.l=[-1.25,-.1];t.r=[-1.25,.1]}else if(kind==='over'){t.l=[-1.6,.18];t.r=[-1.6,-.18]}else if(kind==='give'){t.l=[0,-.14];t.r=[-1.15,-.12]}else if(kind==='wave'){t.l=[0,-.14];t.r=[-2.6,-.3]}else{t.l=[0,-.14];t.r=[0,.14]}}
+function animPerson(p,dt){const u=p.userData,k=Math.min(1,dt*6);u.arms[0].rotation.x=lerp(u.arms[0].rotation.x,u.tgt.l[0],k);u.arms[0].rotation.z=lerp(u.arms[0].rotation.z,u.tgt.l[1],k);u.arms[1].rotation.x=lerp(u.arms[1].rotation.x,u.tgt.r[0],k);u.arms[1].rotation.z=lerp(u.arms[1].rotation.z,u.tgt.r[1],k);if(u.tgt.r[0]<-2)u.arms[1].rotation.z=-.3+Math.sin(TT*8)*.3;u.head.rotation.z=Math.sin(TT*1.3+u.seed)*.05}
+function horse(col=0x8a5a2a,cloth=0x1f5fae){const g=new T.Group(),m=lam(col),dk=lam(0x2a1a10),u=g.userData;g.add(M(new T.BoxGeometry(1.1,.42,.38),m,0,.78,0));const nk=M(new T.BoxGeometry(.24,.6,.24),m,.5,1.08,0);nk.rotation.z=-.55;g.add(nk);const hd=M(new T.BoxGeometry(.46,.22,.22),m,.78,1.33,0);hd.rotation.z=.35;g.add(hd);
+  const mn=M(new T.BoxGeometry(.08,.55,.1),dk,.43,1.18,0);mn.rotation.z=-.55;g.add(mn);const tl=M(new T.BoxGeometry(.1,.5,.1),dk,-.6,.75,0);tl.rotation.z=.6;g.add(tl);g.add(M(new T.BoxGeometry(.5,.06,.46),lam(cloth),0,1.01,0));
+  u.legs=[[.4,.13],[.4,-.13],[-.4,.13],[-.4,-.13]].map(([x,z])=>{const l=new T.Group();l.position.set(x,.62,z);l.add(M(new T.BoxGeometry(.1,.62,.1),m,0,-.31,0));g.add(l);return l});return g}
+function shagai(){const g=new T.Group(),bm=lam(0xffffff,{map:TX.bone});const mats=[bm,bm,lam(0xffffff,{map:TX.morin}),lam(0xffffff,{map:TX.temee}),lam(0xffffff,{map:TX.honi}),lam(0xffffff,{map:TX.yamaa})];
+  g.add(M(new T.BoxGeometry(1,.62,.8),mats));[-1,1].forEach(s=>{const c=M(new T.SphereGeometry(.42,12,10),bm,s*.42,0,0);c.scale.set(.5,.74,.95);g.add(c)});g.scale.setScalar(.42);return g}
+const SH_Q=[new T.Quaternion(),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)];
+function table3(w=4.6,d=2.6){const g=new T.Group();g.add(M(new T.BoxGeometry(w,.16,d),lam(0xc8302a),0,-.08,0));g.add(M(new T.BoxGeometry(w+.1,.05,d+.1),lam(0xf2b632),0,-.17,0,false));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>g.add(M(new T.BoxGeometry(.18,.9,.18),lam(0xa02420),a*(w/2-.2),-.62,b*(d/2-.2))));return g}
+/* ================= stage data ================= */
 const STAGES=[
- {id:'boov',ic:'🍪',name:'Ул боов өрөх',sub:'Битүүний өдөр',fact:'Ул боовыг таваг дээр <b>сондгой тоогоор</b> давхарлан өрдөг. Дээр нь ааруул, чихэр, цагаан идээ тавьж, Цагаан сарын ширээний голд залдаг.',how:'Хөдөлж буй боовыг яг доорх давхрынх нь дээр тааруулж товш. 7 давхар өр!'},
- {id:'buuz',ic:'🥟',name:'Бууз чимхэх',sub:'Битүүний өдөр',fact:'Цагаан сараар айлууд урьдаас нь олон зуун бууз чимхэж, хөлдөөж бэлддэг. Гэр бүлээрээ хамтдаа чимхэх нь өөрөө нэг баяр.',how:'Зүү ногоон хэсэг дээр ирэхэд товшиж хуниас чимх. 12 хуниас = 1 бууз.'},
- {id:'bituun',ic:'🧊',name:'Битүүн',sub:'Оны сүүлчийн орой',fact:'Битүүний орой Балдан лхамын хөлгийн унаанд зориулан <b>босгон дээр гурван ширхэг мөс</b> тавьдаг. Хуучин оны өр ширээгээ барагдуулж, гэрээрээ цадталаа идэж «битүүлдэг».',how:'Гурван мөсийг чирж гэрийн босгон дээр тавь. Дараа нь битүүний ёсыг таа.'},
- {id:'mur',ic:'🧭',name:'Мөр гаргах',sub:'Шинийн нэгэн, үүрээр',fact:'Шинийн нэгний өглөө шинэ хувцсаа өмсөөд, тухайн жилийн зурхайд заасан <b>зүг рүү мөр гаргадаг</b>. Зүг нь жил бүр өөр байдаг.',how:'Луужингийн «Хойд» заагчийг хараад зурхайн заасан зүгийг товш.'},
- {id:'zolgo',ic:'🙌',name:'Золголт',sub:'Шинийн нэгэн',fact:'Золгохдоо <b>дүү нь ахынхаа гарыг доороос нь</b> тулж, ахмад нь дүүгийнхээ гар дээр гараа тавина. Хатгийг хоёр гараараа барьж болно. Эхнэр нөхөр хоёр хоорондоо золгодоггүй.',how:'Хэн, хэнтэй золгож байгааг хараад зөв гарыг 5 секундэд сонго.'},
+ {id:'boov',ic:'🍪',name:'Ул боов өрөх',sub:'Битүүний өдөр',fact:'Ул боовыг таваг дээр <b>сондгой тоогоор</b> давхарлан өрдөг. Дээр нь ааруул, чихэр, цагаан идээ тавьж, Цагаан сарын ширээний голд залдаг.',how:'Хөдөлж буй боовыг доорх давхрынх нь дээр тааруулж товш. 7 давхар өр!'},
+ {id:'buuz',ic:'🥟',name:'Бууз чимхэх',sub:'Битүүний өдөр',fact:'Цагаан сараар айлууд урьдаас нь олон зуун бууз чимхэж, хөлдөөж бэлддэг. Гэр бүлээрээ хамтдаа чимхэх нь өөрөө нэг баяр.',how:'Улаан зүү ногоон хэсэг дээр ирэхэд товшиж хуниас чимх. 12 хуниас = 1 бууз.'},
+ {id:'bituun',ic:'🧊',name:'Битүүн',sub:'Оны сүүлчийн орой',fact:'Битүүний орой Балдан лхамын хөлгийн унаанд зориулан <b>босгон дээр гурван ширхэг мөс</b> тавьдаг. Хуучин оны өр ширээгээ барагдуулж, гэрээрээ цадталаа идэж «битүүлдэг».',how:'Цасан дээрх гурван мөсийг товшиж босгон дээр тавь. Дараа нь битүүний ёсыг таа.'},
+ {id:'mur',ic:'🧭',name:'Мөр гаргах',sub:'Шинийн нэгэн, үүрээр',fact:'Шинийн нэгний өглөө шинэ хувцсаа өмсөөд, тухайн жилийн зурхайд заасан <b>зүг рүү мөр гаргадаг</b>. Зүг нь жил бүр өөр байдаг.',how:'Луужингийн улаан зүү Хойдыг заана. Зурхайн заасан зүгийн алтан тэмдгийг товш.'},
+ {id:'zolgo',ic:'🙌',name:'Золголт',sub:'Шинийн нэгэн',fact:'Золгохдоо <b>дүү нь ахынхаа гарыг доороос нь</b> тулж, ахмад нь дүүгийнхээ гар дээр гараа тавина. Эхнэр нөхөр хоёр хоорондоо золгодоггүй.',how:'Хэнтэй золгож байгааг хараад зөв арга сонго. Хурдан бол илүү оноо!'},
  {id:'huurug',ic:'🫙',name:'Хөөрөг солилцох',sub:'Айлд зочлох',fact:'Эрэгтэйчүүд золгосны дараа <b>хөөрөг солилцон</b> мэнд мэддэг. Хөөргөө баруун гараараа, алгаа дээш харуулж, таглааг нь бага зэрэг сулласан байдлаар өгдөг.',how:'Хөөрөг солилцох ёсны алхмуудыг зөв дарааллаар нь товш.'},
  {id:'shagai',ic:'🐎',name:'Шагай: морь уралдаан',sub:'Айлын орой',fact:'Шагайн дөрвөн тал бий: <b>морь, тэмээ, хонь, ямаа</b>. Морь уралдуулах тоглоомд хаясан шагайнаас хэдэн морь буусан тэр хэмжээгээр морь урагшилна.',how:'«Шагай хаях»-ыг дарж морио урагшлуул. 12 алхамд түрүүлж хүр!'}
 ];
-/* ---------- screens ---------- */
-let total=0,runAll=false,runIdx=0,runScores=[];
+/* ================= menu scene ================= */
+let menuPeople=[];
+function menuScene(){if(sceneKind==='menu'){shift(0);return}newScene('menu');outdoor('day');
+  [[0,-3.5,1.2],[-8,-8,1],[9,-6,1],[-14,4,.9],[14,6,.9],[3,-16,1.1]].forEach(([x,z,s])=>{const g=ger(s);g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,6-z)+(x?0:0);scene.add(g)});
+  menuPeople=[person({deel:0x1f5fae}),person({deel:0xc8302a,age:'old',hat:true}),person({deel:0x2f9e5a,age:'kid'}),person({deel:0x7a3a9a,age:'old',hat:true})];
+  menuPeople.forEach(p=>scene.add(p));const [a,b,c,d]=menuPeople;a.position.set(-.62,0,1.6);a.rotation.y=Math.PI/2;b.position.set(.62,0,1.6);b.rotation.y=-Math.PI/2;c.position.set(-1.9,0,2.6);c.rotation.y=.4;d.position.set(2.2,0,.6);d.rotation.y=-.5;
+  setPose(a,'under');setPose(b,'over');setPose(c,'wave');
+  const h=horse(0x6a4020,0xc8302a);h.position.set(-5,0,-1);h.rotation.y=.6;scene.add(h);const h2=horse(0xe8e0d0,0x1f5fae);h2.position.set(5.5,0,-2.5);h2.rotation.y=2.4;scene.add(h2);
+  upd=dt=>{const an=TT*.08;camAt(Math.sin(an)*10,4.4,Math.cos(an)*10+1.6,0,1.6,.6);menuPeople.forEach(p=>animPerson(p,dt))}}
+/* ================= screens ================= */
+let cleanup=()=>{};
 function stars(sc){return sc>=90?3:sc>=65?2:sc>=35?1:0}
 function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n)}
-function menu(){
-  const best=ls.get('best',{}),un=ls.get('un',1),sum=STAGES.reduce((s,x)=>s+(best[x.id]||0),0);
-  app.innerHTML=`<div class="scr" style="background:linear-gradient(#5aa8ea,#bfe3ff 46%,#f4f8fc 47%,#fff)">${snow()}
-  <div style="padding:calc(env(safe-area-inset-top) + 22px) 18px 0;position:relative">
-   <p class="sub" style="margin:0 0 6px;letter-spacing:.2em;font-size:13px">МОНГОЛ ЁС ЗАНШИЛ</p><h1 class="title">Цагаан<br>сар</h1>
-   <div style="display:flex;justify-content:center;align-items:flex-end;margin-top:6px">${person({deel:'#1f5fae',arms:'down',w:66,h:120})}${gerSvg(150)}${person({deel:'#c8302a',age:'old',hat:true,w:66,h:120})}</div>
-  </div>
-  <div style="flex:1;overflow:auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 16px);position:relative">
-   <button class="btn" id="play">${un>1?'Үргэлжлүүлэх':'Эхлэх'} · бүх ${STAGES.length} үе</button>
-   <div style="display:flex;gap:8px"><span class="chip">🏆 Нийт ${sum}/${STAGES.length*100}</span><span class="chip" style="flex:1;text-align:center">${rankName(sum/STAGES.length)}</span><button class="ib" id="snd" aria-label="Дуу">${snd?'🔊':'🔈'}</button></div>
-   <div class="mlist">${STAGES.map((s,i)=>`<button class="mi" data-i="${i}" ${i<un?'':'disabled'}><span class="ic">${i<un?s.ic:'🔒'}</span><span><b>${i+1}. ${s.name}</b><small>${s.sub}</small></span><span class="st">${best[s.id]!=null?starStr(stars(best[s.id])):''}</span></button>`).join('')}</div>
-   <button class="btn w" id="share" style="margin-top:14px">📨 Найзаа урих</button>
-  </div></div>`;
-  $('#play').onclick=()=>{ac();runAll=true;runIdx=Math.min(un-1,STAGES.length-1);if(un>=STAGES.length&&best[STAGES[STAGES.length-1].id]!=null)runIdx=0;runScores=[];intro(runIdx)};
-  app.querySelectorAll('.mi[data-i]').forEach(b=>b.onclick=()=>{ac();runAll=false;intro(+b.dataset.i)});
-  $('#snd').onclick=()=>{snd=!snd;ls.set('snd',snd);menu()};
-  $('#share').onclick=e=>shareText('Цагаан сарын ёс заншлын тоглоом! Usions-д «Цагаан сар» тоглоорой 🥟',e.currentTarget);
-}
 function rankName(avg){return avg>=90?'🥇 Ёс заншлын мэргэн':avg>=70?'🥈 Сайн хүүхэд':avg>=40?'🥉 Сурч буй шавь':'🌱 Шинэ золгогч'}
-function intro(i){const s=STAGES[i];
-  app.innerHTML=`<div class="scr" style="background:linear-gradient(#5aa8ea,#d9efff)">${snow(14)}<div style="flex:1;display:flex;align-items:center;padding:18px;position:relative"><div class="card" style="width:100%">
-  <div class="pat"></div><p style="margin:12px 0 0;color:#8a6a4a;font-weight:700">${i+1}-р үе · ${s.sub}</p><h2 style="margin:2px 0 6px;font-size:28px">${s.ic} ${s.name}</h2>
-  <div class="fact">📜 ${s.fact}</div><p style="margin:8px 0;font-weight:600">🎮 ${s.how}</p>
-  <button class="btn" id="go">Эхлэх</button><button class="btn w" id="back">← Цэс</button><div class="pat"></div></div></div></div>`;
+function menu(){cleanup();cleanup=()=>{};menuScene();shift(.26);const best=ls.get('best',{}),un=ls.get('un',1),sum=STAGES.reduce((s,x)=>s+(best[x.id]||0),0);
+  UI.innerHTML=`<div class="scr"><div style="padding:calc(env(safe-area-inset-top) + 18px) 18px 0"><p class="sub" style="margin:0 0 6px;letter-spacing:.2em;font-size:13px">МОНГОЛ ЁС ЗАНШИЛ · 3D</p><h1 class="title">Цагаан сар</h1></div>
+  <div style="flex:1"></div>
+  <div class="pe" style="max-height:56%;overflow:auto;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#ffffff00,#ffffffd8 30px)">
+   <button class="btn" id="play">${un>1?'Үргэлжлүүлэх':'Эхлэх'} · бүх ${STAGES.length} үе</button>
+   <div style="display:flex;gap:8px"><span class="chip">🏆 ${sum}/${STAGES.length*100}</span><span class="chip" style="flex:1;text-align:center">${rankName(sum/STAGES.length)}</span><button class="ib" id="snd" aria-label="Дуу">${snd?'🔊':'🔈'}</button></div>
+   <div class="mlist">${STAGES.map((s,i)=>`<button class="mi" data-i="${i}" ${i<un?'':'disabled'}><span class="ic">${i<un?s.ic:'🔒'}</span><span><b>${i+1}. ${s.name}</b><small>${s.sub}</small></span><span class="st">${best[s.id]!=null?starStr(stars(best[s.id])):''}</span></button>`).join('')}</div>
+   <button class="btn w" id="share" style="margin-top:12px">📨 Найзаа урих</button></div></div>`;
+  $('#play').onclick=()=>{ac();let i=Math.min(un-1,STAGES.length-1);if(un>=STAGES.length&&best[STAGES[STAGES.length-1].id]!=null)i=0;intro(i)};
+  UI.querySelectorAll('.mi[data-i]').forEach(b=>b.onclick=()=>{ac();intro(+b.dataset.i)});
+  $('#snd').onclick=()=>{snd=!snd;ls.set('snd',snd);menu()};
+  $('#share').onclick=e=>shareText('Цагаан сарын ёс заншлын 3D тоглоом! Usions-д «Цагаан сар» тоглоорой 🥟',e.currentTarget)}
+function intro(i){cleanup();cleanup=()=>{};menuScene();shift(0);const s=STAGES[i];
+  UI.innerHTML=`<div class="ov" style="background:#0d1a3a66"><div class="card"><div class="pat"></div><p style="margin:12px 0 0;color:#8a6a4a;font-weight:700">${i+1}-р үе · ${s.sub}</p><h2 style="margin:2px 0 6px;font-size:28px">${s.ic} ${s.name}</h2>
+  <div class="fact">📜 ${s.fact}</div><p style="margin:8px 0;font-weight:600">🎮 ${s.how}</p><button class="btn" id="go">Эхлэх</button><button class="btn w" id="back">← Цэс</button><div class="pat"></div></div></div>`;
   $('#go').onclick=()=>{ac();playStage(i)};$('#back').onclick=menu}
-function frame(i,extra=''){const s=STAGES[i];app.innerHTML=`<div class="scr" id="sc"><div class="top" style="background:linear-gradient(#1f5fae,#3a7ad0)"><button class="ib" id="q" aria-label="Гарах">✕</button><h2>${s.ic} ${s.name}</h2><span class="chip" id="sc1">0</span></div>${extra}<div class="stage" id="st"></div></div>`;$('#q').onclick=()=>{cleanup();menu()};return $('#st')}
-let cleanup=()=>{};
-function playStage(i){cleanup();cleanup=()=>{};const s=STAGES[i];GAMES[s.id](i,sc=>{cleanup();cleanup=()=>{};finish(i,Math.round(Math.max(0,Math.min(100,sc))))})}
+function frame(i,extra=''){const s=STAGES[i];UI.innerHTML=`<div class="scr"><div class="top"><button class="ib" id="q" aria-label="Гарах">✕</button><h2>${s.ic} ${s.name}</h2><span class="chip" id="sc1">0</span></div>${extra}<div id="st" style="position:relative;flex:1"></div></div>`;$('#q').onclick=menu;return $('#st')}
+function playStage(i){cleanup();cleanup=()=>{};const s=STAGES[i];GAMES[s.id](i,sc=>{const c=cleanup;cleanup=()=>{};c();tapFn=null;finish(i,Math.round(clamp(sc,0,100)))})}
 function finish(i,sc){const s=STAGES[i],best=ls.get('best',{}),nb=best[s.id]==null||sc>best[s.id];if(nb){best[s.id]=sc;ls.set('best',best)}
-  const st=stars(sc),un=ls.get('un',1);if(st>=1&&i+2>un)ls.set('un',Math.min(STAGES.length,i+2));if(st>=1)fanfare();else bad();
-  if(runAll)runScores[i]=sc;const last=i===STAGES.length-1,next=st>=1&&!last;
+  const st=stars(sc),un=ls.get('un',1);if(st>=1&&i+2>un)ls.set('un',Math.min(STAGES.length,i+2));if(st>=1)fanfare();else bad();const last=i===STAGES.length-1,next=st>=1&&!last;
   const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="card"><div class="pat"></div><p style="text-align:center;margin:10px 0 0;font-weight:700;color:#8a6a4a">${s.ic} ${s.name}</p>
   <div class="stars">${starStr(st)}</div><div class="big">${sc} оноо</div><p style="text-align:center;margin:0;color:${nb?'#c8302a':'#8a6a4a'};font-weight:700">${nb?'Шинэ дээд амжилт!':'Дээд амжилт: '+best[s.id]}</p>
   ${st<1?'<p style="text-align:center">Дараагийн үеийг нээхэд дор хаяж 1 од хэрэгтэй.</p>':''}
   ${next?`<button class="btn g" id="nx">Дараагийн үе: ${STAGES[i+1].ic} ${STAGES[i+1].name}</button>`:''}${last&&st>=1?`<button class="btn g" id="fin">🎉 Цагаан сарын дүн</button>`:''}
-  <button class="btn ${next||last&&st>=1?'w':''}" id="rt">🔁 Дахин тоглох</button><button class="btn w" id="mm">← Цэс</button><div class="pat"></div></div>`;
-  app.appendChild(ov);if($('#nx'))$('#nx').onclick=()=>intro(i+1);if($('#fin'))$('#fin').onclick=summary;$('#rt').onclick=()=>playStage(i);$('#mm').onclick=menu}
-function summary(){const best=ls.get('best',{}),sum=STAGES.reduce((s,x)=>s+(best[x.id]||0),0);fanfare();
-  app.innerHTML=`<div class="scr" style="background:linear-gradient(#c8302a,#f2b632)">${snow(30)}<div style="flex:1;overflow:auto;padding:calc(env(safe-area-inset-top) + 20px) 16px 20px;position:relative">
-  <h1 class="title" style="font-size:38px">Сар шинэдээ<br>сайхан шинэлээрэй!</h1>
+  <button class="btn ${next||(last&&st>=1)?'w':''}" id="rt">🔁 Дахин тоглох</button><button class="btn w" id="mm">← Цэс</button><div class="pat"></div></div>`;
+  UI.appendChild(ov);if($('#nx'))$('#nx').onclick=()=>intro(i+1);if($('#fin'))$('#fin').onclick=summary;$('#rt').onclick=()=>playStage(i);$('#mm').onclick=menu}
+function summary(){cleanup();cleanup=()=>{};menuScene();const best=ls.get('best',{}),sum=STAGES.reduce((s,x)=>s+(best[x.id]||0),0);fanfare();
+  UI.innerHTML=`<div class="ov" style="background:#c8302a88;align-items:flex-start;overflow:auto"><div style="width:100%"><h1 class="title" style="font-size:36px;margin-top:calc(env(safe-area-inset-top) + 10px)">Сар шинэдээ<br>сайхан шинэлээрэй!</h1>
   <div class="card" style="margin-top:14px"><div class="big">${sum} / ${STAGES.length*100}</div><p style="text-align:center;font-weight:800;margin:0 0 8px">${rankName(sum/STAGES.length)}</p>
   ${STAGES.map(s=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e0c8a0"><span>${s.ic} ${s.name}</span><b style="color:#c8302a">${best[s.id]??0} <span style="color:#f2b632">${starStr(stars(best[s.id]||0))}</span></b></div>`).join('')}
   <button class="btn" id="card">📸 Зураг гаргаж хуваалцах</button><button class="btn w" id="mm">← Цэс</button></div></div></div>`;
   $('#card').onclick=()=>showCard(sum);$('#mm').onclick=menu}
 function shareText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Хуулагдлаа ✓';setTimeout(()=>btn.textContent=o,1500)}};if(navigator.share)navigator.share({text:t}).catch(e=>{if(e&&e.name!=='AbortError'){try{navigator.clipboard.writeText(t)}catch(_){}done()}});else{try{navigator.clipboard.writeText(t)}catch(e){}done()}}
-async function showCard(sum){try{await document.fonts.load('800 100px Rubik,system-ui,sans-serif')}catch(e){}
+async function showCard(sum){try{await document.fonts.load('800 100px Rubik')}catch(e){}
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a6fc4');g.addColorStop(.5,'#bfe3ff');g.addColorStop(.51,'#ffffff');g.addColorStop(1,'#e8f0f8');x.fillStyle=g;x.fillRect(0,0,W,H);
-  for(let i=0;i<160;i++){x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(Math.random()*W,Math.random()*H*.5,Math.random()*6+1,0,7);x.fill()}
-  x.fillStyle='#d9e8f5';x.beginPath();x.moveTo(0,690);for(let i=0;i<=W;i+=30)x.lineTo(i,640-Math.abs(Math.sin(i*.005))*120);x.lineTo(W,690);x.fill();
-  const img=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(gerSvg(200).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});if(img)x.drawImage(img,290,450,500,325);
+  R3.render(scene,cam);const gl=$('#gl'),k=Math.max(W/gl.width,H*.72/gl.height);x.fillStyle='#a8d6ff';x.fillRect(0,0,W,H);x.drawImage(gl,(W-gl.width*k)/2,0,gl.width*k,gl.height*k);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.22,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   const sh=(t,X,Y,f,col)=>{x.font=f;x.textAlign='center';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#8a1c18';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)};
-  sh('Цагаан сар',W/2,190,'800 150px Rubik,sans-serif','#ffffff');
-  x.fillStyle='#fff7e8';x.beginPath();x.roundRect(70,800,W-140,440,40);x.fill();
-  for(let i=0;i<W-140;i+=48){x.fillStyle=['#c8302a','#f2b632','#1f5fae','#f2b632'][i/48%4|0];x.fillRect(70+i,800,48,18);x.fillRect(70+i,1222,48,18)}
-  x.textAlign='center';x.fillStyle='#2b1a10';x.font='800 110px Rubik,sans-serif';x.fillText(sum+' оноо',W/2,960);
-  x.font='700 56px Rubik,sans-serif';x.fillStyle='#c8302a';x.fillText(rankName(sum/STAGES.length),W/2,1050);
-  x.font='600 40px Rubik,sans-serif';x.fillStyle='#8a6a4a';x.fillText('Ул боов · Бууз · Золголт · Хөөрөг · Шагай',W/2,1130);
-  sh('Usions-д «Цагаан сар» тоглоорой',W/2,1320,'800 52px Rubik,sans-serif','#ffffff');
+  sh('Цагаан сар',W/2,170,'800 150px Rubik,sans-serif','#ffffff');
+  x.fillStyle='#fff7e8';x.beginPath();x.roundRect(70,820,W-140,420,40);x.fill();
+  for(let i=0;i<W-140;i+=48){x.fillStyle=['#c8302a','#f2b632','#1f5fae','#f2b632'][i/48%4|0];x.fillRect(70+i,820,48,18);x.fillRect(70+i,1222,48,18)}
+  x.textAlign='center';x.fillStyle='#2b1a10';x.font='800 110px Rubik,sans-serif';x.fillText(sum+' оноо',W/2,975);
+  x.font='700 56px Rubik,sans-serif';x.fillStyle='#c8302a';x.fillText(rankName(sum/STAGES.length),W/2,1065);
+  x.font='600 38px Rubik,sans-serif';x.fillStyle='#8a6a4a';x.fillText('Ул боов · Бууз · Золголт · Хөөрөг · Шагай',W/2,1150);
+  sh('Usions-д «Цагаан сар» тоглоорой',W/2,1318,'800 52px Rubik,sans-serif','#ffffff');
   const url=c.toDataURL('image/jpeg',.9),ov=document.createElement('div');ov.className='ov';
-  ov.innerHTML=`<div class="card"><img src="${url}" alt="Хуваалцах зураг" style="width:100%;border-radius:14px;-webkit-touch-callout:default"><p style="font-size:14px">Зураг дээр удаан дарж хадгалаад Usions-д нийтлээрэй.</p><button class="btn" id="cs">Хуваалцах</button><a class="btn w" href="${url}" download="tsagaan-sar.jpg" style="text-align:center;line-height:52px;text-decoration:none">Хадгалах</a><button class="btn w" id="cb">← Буцах</button></div>`;
-  app.appendChild(ov);$('#cb').onclick=()=>ov.remove();
+  ov.innerHTML=`<div class="card"><img src="${url}" alt="Хуваалцах зураг" style="width:100%;border-radius:14px;-webkit-touch-callout:default"><p style="font-size:14px">Зураг дээр удаан дарж хадгалаад Usions-д нийтлээрэй.</p><button class="btn" id="cs">Хуваалцах</button><button class="btn w" id="cb">← Буцах</button></div>`;
+  UI.appendChild(ov);$('#cb').onclick=()=>ov.remove();
   $('#cs').onclick=()=>c.toBlob(b=>{const f=new File([b],'tsagaan-sar.jpg',{type:'image/jpeg'}),t=`Цагаан сарын ёс заншлын тоглоомд ${sum} оноо авлаа! Usions-д «Цагаан сар» тоглоорой.`;if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:t}).catch(()=>{});else shareText(t,$('#cs'))},'image/jpeg',.9)}
-/* ---------- canvas helper ---------- */
-function mkCanvas(st){const c=document.createElement('canvas');st.appendChild(c);const x=c.getContext('2d');let W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
-  const fit=()=>{const r=st.getBoundingClientRect();W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)};fit();addEventListener('resize',fit);
-  return{c,x,get W(){return W},get H(){return H},off(){removeEventListener('resize',fit)}}}
-function loop(fn){let on=true,last=performance.now();const f=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt);requestAnimationFrame(f)};requestAnimationFrame(f);return()=>{on=false}}
-function rr(x,X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+const timer=(TL,onEnd)=>{let t=TL,on=true;return{get t(){return t},set t(v){t=v;on=true},tick(dt){if(!on)return;t-=dt;const b=$('#tb');if(b)b.style.width=Math.max(0,t/TL*100)+'%';if(t<=0){on=false;onEnd()}},stop(){on=false},setMax(v){TL=v}}};
 const GAMES={};
-/* 1. УЛ БООВ — stacking */
-GAMES.boov=(i,done)=>{const st=frame(i),K=mkCanvas(st),x=K.x;st.insertAdjacentHTML('beforeend','<div class="hint">Товшиж боовоо тавь</div>');
-  const N=7,LH=30;let layers=[],cur,dir=1,spd=150,acc=[],over=false,deco=0,cam=0;
-  const base=()=>({x:K.W/2-115,w:230});
-  function newCur(){const p=layers.length?layers[layers.length-1]:base();cur={x:dir>0?-p.w:K.W,w:p.w};spd=150+layers.length*28}
-  newCur();
-  function drop(){if(over)return;const p=layers.length?layers[layers.length-1]:base();const l=Math.max(cur.x,p.x),r=Math.min(cur.x+cur.w,p.x+p.w),ov=r-l;
-    if(ov<=6){over=true;bad();toast('Унагалаа!','#ffd0c0');setTimeout(()=>done(scoreOf()),900);return}
-    const a=ov/cur.w;acc.push(a);if(a>.95){good();toast('Төгс!','#fff3a0');layers.push({x:p.x,w:p.w})}else{tick();layers.push({x:l,w:ov})}
-    $('#sc1').textContent=layers.length+'/'+N;dir*=-1;if(layers.length>=N){over=true;deco=.01;fanfare();setTimeout(()=>done(scoreOf()),1700);return}newCur()}
+/* ================= 1. УЛ БООВ ================= */
+GAMES.boov=(i,done)=>{newScene('boov');interior();const st=frame(i);st.insertAdjacentHTML('beforeend','<div class="hint">Товшиж боовоо тавь</div>');
+  scene.add(table3());scene.add(M(new T.CylinderGeometry(1.9,1.7,.1,40),lam(0x1f5fae),0,.05,0));scene.add(M(new T.CylinderGeometry(1.75,1.75,.02,40),lam(0xf4f6fb),0,.11,0,false));
+  const N=7,LH=.3,matB=()=>[lam(0xffffff,{map:TX.boovS}),lam(0xffffff,{map:TX.boovS}),lam(0xffffff,{map:TX.boov}),lam(0xd4954a),lam(0xffffff,{map:TX.boovS}),lam(0xffffff,{map:TX.boovS})];
+  const base={x:0,z:0,w:2.3,d:1.4,y:.12-LH/2+.01};let layers=[],cur=null,dir=1,acc=[],over=false,falling=[],camY=1,deco=[];
+  function mk(o){const m=M(new T.BoxGeometry(o.w,LH-.03,o.d),matB(),o.x,o.y,o.z);scene.add(m);return m}
+  function newCur(){const p=layers.length?layers[layers.length-1]:base,ax=layers.length%2?'z':'x';cur={x:p.x,z:p.z,w:p.w,d:p.d,y:p.y+LH,ax};cur[ax]=-3.2;dir=1;cur.spd=2.6+layers.length*.45;cur.m=mk(cur)}
+  newCur();$('#sc1').textContent='0/'+N;
+  function drop(){if(over)return;const p=layers.length?layers[layers.length-1]:base,ax=cur.ax,S=ax==='x'?cur.w:cur.d,d=cur[ax]-p[ax],ov=S-Math.abs(d);
+    if(ov<=.05){over=true;bad();toast('Унагалаа!','#ffd0c0');falling.push({m:cur.m,vy:0,vr:R(-2,2)});setTimeout(()=>done(scoreOf()),1100);return}
+    if(Math.abs(d)<.08){cur[ax]=p[ax];cur.m.position[ax]=p[ax];acc.push(1);good();toast('Төгс!','#fff3a0')}
+    else{tick();acc.push(ov/S);const n=(cur[ax]+p[ax])/2,sg=Math.sign(d);scene.remove(cur.m);const o={x:cur.x,z:cur.z,w:cur.w,d:cur.d,y:cur.y};o[ax]=n;if(ax==='x')o.w=ov;else o.d=ov;const nm=mk(o);
+      const c={x:o.x,z:o.z,w:o.w,d:o.d,y:o.y};if(ax==='x'){c.w=Math.abs(d);c.x=n+sg*S/2}else{c.d=Math.abs(d);c.z=n+sg*S/2}falling.push({m:mk(c),vy:0,vr:R(-3,3)});Object.assign(cur,o);cur.m=nm}
+    layers.push({x:cur.x,z:cur.z,w:cur.w,d:cur.d,y:cur.y});$('#sc1').textContent=layers.length+'/'+N;
+    if(layers.length>=N){over=true;fanfare();const tl=layers[N-1];[0xffffff,0xf6e7b0,0xff6a8a,0x5ac8f0,0xffffff,0xf2b632,0xe8d8b0].forEach((c,k)=>{const m=M(k%2?new T.BoxGeometry(.2,.15,.2):new T.SphereGeometry(.12,10,8),lam(c),tl.x-tl.w/2+.2+k*(tl.w-.4)/6,tl.y+3+k*.4,tl.z+R(-tl.d/4,tl.d/4));scene.add(m);deco.push({m,y:tl.y+LH/2+.08})});setTimeout(()=>done(scoreOf()),2300);return}
+    newCur()}
   function scoreOf(){if(!acc.length)return 0;const avg=acc.reduce((s,a)=>s+a,0)/acc.length;return layers.length/N*100*(.35+.65*avg)}
-  K.c.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
-  const stop=loop(dt=>{const W=K.W,H=K.H;if(!over){cur.x+=dir*spd*dt;const p=layers.length?layers[layers.length-1]:base();if(cur.x>W-p.w*.2)dir=-1;if(cur.x<-p.w*.8)dir=1}
-    const by=H-110,topY=by-layers.length*LH;cam+=((topY<H*.45?H*.45-topY:0)-cam)*Math.min(1,dt*5);
-    x.clearRect(0,0,W,H);let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7a3a1e');g.addColorStop(1,'#4a2210');x.fillStyle=g;x.fillRect(0,0,W,H);
-    for(let k=0;k<W;k+=40){x.fillStyle='#ffffff10';x.fillRect(k,0,20,H)}
-    x.save();x.translate(0,cam);
-    x.fillStyle='#1f5fae';x.beginPath();x.ellipse(W/2,by+18,170,26,0,0,7);x.fill();x.fillStyle='#e8eef8';x.beginPath();x.ellipse(W/2,by+12,160,20,0,0,7);x.fill();
-    const drawB=(X,Y,w,k)=>{rr(x,X,Y,w,LH-3,8);x.fillStyle=k%2?'#e8b46a':'#d89a4a';x.fill();x.fillStyle='#b87a32';for(let q=X+14;q<X+w-10;q+=26){x.beginPath();x.arc(q,Y+LH/2-1,6,0,7);x.fill()}x.fillStyle='#fff3';x.fillRect(X+6,Y+3,w-12,4)};
-    layers.forEach((l,k)=>drawB(l.x,by-(k+1)*LH,l.w,k));
-    if(!over)drawB(cur.x,by-(layers.length+1)*LH,cur.w,layers.length);
-    if(deco){deco+=dt;const tl=layers[layers.length-1],ty=by-layers.length*LH;['#fff','#f6e7b0','#ff6a8a','#5ac8f0','#fff','#f2b632'].forEach((c,k)=>{if(deco>k*.18){x.fillStyle=c;rr(x,tl.x+10+k*(tl.w-30)/5,ty-14,16,14,4);x.fill()}})}
-    x.restore();x.fillStyle='#fff';x.font='700 15px Rubik,system-ui,sans-serif';x.textAlign='center';x.fillText('Сондгой давхар: 3 · 5 · 7',W/2,26)});
-  cleanup=()=>{stop();K.off()};$('#sc1').textContent='0/'+N};
-/* 2. БУУЗ — rhythm */
-GAMES.buuz=(i,done)=>{const st=frame(i,'<div class="bar" style="margin-top:8px"><i id="tb" style="width:100%"></i></div>'),K=mkCanvas(st),x=K.x;st.insertAdjacentHTML('beforeend','<div class="hint">Ногоон дээр товш</div>');
-  const T=35;let t=T,ang=0,spd=2.6,zone=R(0,6.28),zw=.75,pleats=0,buuz=0,miss=0,shake=0,over=false,made=[];
-  function newZone(){zone=(ang+R(1.4,4.6))%6.283;zw=Math.max(.42,.75-buuz*.05)}
-  K.c.addEventListener('pointerdown',e=>{e.preventDefault();if(over)return;let d=Math.abs(((ang-zone)%6.283+9.42)%6.283-3.14);if(d<zw/2){pleats++;tick();if(pleats>=12){pleats=0;buuz++;made.push(R(-1,1));good();toast('Бууз +1');spd+=.35}newZone()}else{miss++;shake=.3;bad();t=Math.max(0,t-1.5)}$('#sc1').textContent='🥟 '+buuz});
+  tapFn=()=>drop();
+  upd=dt=>{if(!over&&cur){cur[cur.ax]+=dir*cur.spd*dt;if(cur[cur.ax]>3.2)dir=-1;if(cur[cur.ax]<-3.2)dir=1;cur.m.position[cur.ax]=cur[cur.ax]}
+    falling.forEach(f=>{f.vy-=9.8*dt;f.m.position.y+=f.vy*dt;f.m.rotation.z+=f.vr*dt;f.m.rotation.x+=f.vr*.5*dt});
+    deco.forEach(d=>{d.m.position.y=Math.max(d.y,d.m.position.y-dt*6)});
+    const top=(layers.length?layers[layers.length-1].y:0)+.3;camY=lerp(camY,top,Math.min(1,dt*3));camAt(4.6,camY+3.6,6.4,0,camY-.2,0)}};
+/* ================= 2. БУУЗ ================= */
+GAMES.buuz=(i,done)=>{newScene('buuz');interior();const st=frame(i,'<div class="bar"><i id="tb" style="width:100%"></i></div>');st.insertAdjacentHTML('beforeend','<div class="hint" id="bh">Ногоон дээр товш · Хуниас 0/12</div>');
+  scene.add(table3(5,3));scene.add(M(new T.CylinderGeometry(1.75,1.75,.08,40),lam(0xd9b47a),0,.04,0));scene.add(M(new T.CylinderGeometry(1.1,1,.08,30),lam(0x1f5fae),-1.6,.05,-.75));
+  const dough=M(new T.CylinderGeometry(1,1,.05,40),lam(0xfff6e4),0,.11,0);scene.add(dough);const meat=M(new T.SphereGeometry(.42,18,12),lam(0x9a4a30),0,.16,0);meat.scale.y=.45;scene.add(meat);
+  const needle=new T.Group();needle.position.y=.22;needle.add(M(new T.BoxGeometry(1.55,.05,.07),lam(0xc8302a),.78,0,0,false));const tip=M(new T.ConeGeometry(.1,.25,8),lam(0xc8302a),1.6,0,0,false);tip.rotation.z=-Math.PI/2;needle.add(tip);scene.add(needle);
+  let ring=null,ang=0,spd=2.4,zone=0,zw=.8,pleats=[],count=0,made=0,over=false,closing=0;
+  const lathe=new T.LatheGeometry([[0,0],[.55,.02],[.62,.14],[.55,.3],[.36,.42],[.16,.52],[.05,.6],[0,.62]].map(p=>new T.Vector2(p[0],p[1])),18);
+  function newZone(){if(ring){scene.remove(ring);ring.geometry.dispose()}zone=(ang+R(1.4,4.6))%(Math.PI*2);zw=Math.max(.45,.8-made*.05);ring=M(new T.RingGeometry(1.12,1.42,30,1,zone-zw/2,zw),new T.MeshBasicMaterial({color:0x3fd06a,side:T.DoubleSide,transparent:true,opacity:.85}),0,.13,0,false);ring.rotation.x=-Math.PI/2;scene.add(ring)}
   newZone();
-  const stop=loop(dt=>{const W=K.W,H=K.H;if(!over){t-=dt;ang=(ang+spd*dt)%6.283;if(t<=0){over=true;setTimeout(()=>done(buuz*18+pleats*1.2),600)}}$('#tb').style.width=(t/T*100)+'%';shake=Math.max(0,shake-dt);
-    x.clearRect(0,0,W,H);x.fillStyle='#f3dcb8';x.fillRect(0,0,W,H);for(let k=0;k<H;k+=34){x.fillStyle='#e8cc9e';x.fillRect(0,k,W,2)}
-    const cx=W/2+(shake?R(-6,6):0),cy=H*.45,r=Math.min(W,H)*.28;
-    x.fillStyle='#0001';x.beginPath();x.arc(cx,cy+10,r+8,0,7);x.fill();
-    x.strokeStyle='#3aa55a';x.lineWidth=22;x.lineCap='round';x.beginPath();x.arc(cx,cy,r+26,zone-zw/2,zone+zw/2);x.stroke();
-    x.fillStyle='#fffaf0';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#d88a6a';x.beginPath();x.arc(cx,cy,r*.42,0,7);x.fill();
-    x.strokeStyle='#e0cdb0';x.lineWidth=3;for(let k=0;k<pleats;k++){const a=k/12*6.283-1.57;x.beginPath();x.moveTo(cx+Math.cos(a)*r*.45,cy+Math.sin(a)*r*.45);x.quadraticCurveTo(cx+Math.cos(a+.2)*r*.8,cy+Math.sin(a+.2)*r*.8,cx+Math.cos(a)*r,cy+Math.sin(a)*r);x.stroke()}
-    x.strokeStyle='#c8302a';x.lineWidth=6;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(ang)*(r+36),cy+Math.sin(ang)*(r+36));x.stroke();x.fillStyle='#c8302a';x.beginPath();x.arc(cx,cy,8,0,7);x.fill();
-    x.fillStyle='#5a3a20';x.font='700 16px Rubik,system-ui,sans-serif';x.textAlign='center';x.fillText(`Хуниас ${pleats}/12 · ${Math.ceil(t)} сек`,W/2,cy+r+64);
-    made.slice(-8).forEach((m,k)=>{const bx=30+k*((W-60)/7),byy=H-70;x.fillStyle='#fffaf0';x.beginPath();x.ellipse(bx,byy,20,15,0,0,7);x.fill();x.strokeStyle='#e0cdb0';x.lineWidth=2;x.beginPath();x.moveTo(bx-8,byy-8);x.lineTo(bx,byy-15);x.lineTo(bx+8,byy-8);x.stroke()})});
-  cleanup=()=>{stop();K.off()};$('#sc1').textContent='🥟 0'};
-/* 3. БИТҮҮН — drag ice + quiz */
-GAMES.bituun=(i,done)=>{const st=frame(i);let placed=0,t0=performance.now();
-  st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#0d1a3a,#1d3a6a 60%,#dfe9f5 61%)">${snow(20)}<div style="position:absolute;left:50%;top:14%;transform:translateX(-50%)">${gerSvg(260)}</div>
-   <div id="thr" style="position:absolute;left:50%;top:calc(14% + 158px);transform:translateX(-50%);width:120px;height:26px;border-radius:6px;background:#8a4a1a;box-shadow:0 0 0 3px #f2b63288"></div>
-   <div style="position:absolute;right:14px;top:10px;color:#fff;font-size:34px">🌙</div>
-   <div id="ices" style="position:absolute;left:0;right:0;bottom:18%;display:flex;justify-content:center;gap:28px"></div>
-   <div class="hint" style="color:#fff;text-shadow:0 1px 0 #000">Мөсийг босго руу чир</div></div>`;
-  const ices=$('#ices');for(let k=0;k<3;k++){const d=document.createElement('div');d.textContent='🧊';d.style.cssText='font-size:48px;touch-action:none;cursor:grab;position:relative;filter:drop-shadow(0 4px 0 #0003)';ices.appendChild(d);
-    d.addEventListener('pointerdown',e=>{e.preventDefault();d.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY;d.onpointermove=ev=>{d.style.transform=`translate(${ev.clientX-sx}px,${ev.clientY-sy}px) scale(1.15)`};
-      d.onpointerup=ev=>{d.onpointermove=null;const tr=$('#thr').getBoundingClientRect();if(ev.clientX>tr.left-30&&ev.clientX<tr.right+30&&ev.clientY>tr.top-50&&ev.clientY<tr.bottom+40){d.remove();placed++;good();const m=document.createElement('span');m.textContent='🧊';m.style.cssText=`position:absolute;font-size:26px;top:-20px;left:${8+placed*26}px`;$('#thr').appendChild(m);$('#sc1').textContent=placed+'/3';if(placed===3)setTimeout(quiz,700)}else{d.style.transform='';tick()}}})}
+  const tm=timer(35,()=>{over=true;setTimeout(()=>done(made*18+count*1.2),500)});
+  tapFn=()=>{if(over||closing)return;const d=Math.abs(((ang-zone)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI);
+    if(d<zw/2){const a=count/12*Math.PI*2,p=M(new T.BoxGeometry(.32,.16,.12),lam(0xfff6e4),Math.cos(a)*.8,.16,-Math.sin(a)*.8);p.rotation.y=a;p.rotation.z=.5;scene.add(p);pleats.push(p);count++;tick();
+      if(count>=12){closing=.001;good()}newZone()}else{bad();tm.t=tm.t-1.5;dough.position.x=.1;setTimeout(()=>dough.position.x=0,120)}
+    $('#bh').textContent=`Ногоон дээр товш · Хуниас ${count}/12`};
+  upd=dt=>{if(!over)tm.tick(dt);if(!over)ang=(ang+spd*dt)%(Math.PI*2);needle.rotation.y=ang;
+    if(closing){closing+=dt;const k=Math.min(1,closing/.6);pleats.forEach((p,j)=>{const a=j/12*Math.PI*2,r=lerp(.8,.15,k);p.position.set(Math.cos(a)*r,lerp(.16,.55,k),-Math.sin(a)*r);p.rotation.z=lerp(.5,1.2,k)});dough.scale.set(lerp(1,.6,k),1,lerp(1,.6,k));meat.scale.set(lerp(1,.6,k),.45,lerp(1,.6,k));
+      if(closing>.65){pleats.forEach(p=>scene.remove(p));pleats=[];const b=M(lathe,lam(0xfff6e4),-1.6+((made%5)-2)*.36,.09,-.75+(Math.floor(made/5)%2?.32:-.22));b.scale.setScalar(.5);scene.add(b);made++;count=0;closing=0;spd+=.3;dough.scale.set(1,1,1);meat.scale.set(1,.45,1);toast('Бууз +1');$('#sc1').textContent='🥟 '+made;$('#bh').textContent='Ногоон дээр товш · Хуниас 0/12'}}
+    camAt(0,4.4,3.4,-.3,0,.05)};
+  $('#sc1').textContent='🥟 0';cleanup=()=>tm.stop()};
+/* ================= 3. БИТҮҮН ================= */
+GAMES.bituun=(i,done)=>{newScene('bituun');outdoor('night');const st=frame(i);st.insertAdjacentHTML('beforeend','<div class="hint" id="bh">Мөсийг товшиж босгон дээр тавь</div>');
+  const g=ger(1.1);g.position.set(0,0,-4);scene.add(g);const dl=new T.PointLight(0xffc070,1.3,7,1.6);dl.position.set(0,1.2,-1);scene.add(dl);
+  scene.add(M(new T.BoxGeometry(1.4,.16,.34),lam(0x8a4a1a),0,.08,-1.2));
+  const ice=[-1.6,0,1.6].map((x,k)=>{const m=M(new T.BoxGeometry(.4,.4,.4),new T.MeshPhongMaterial({color:0xbfe8ff,transparent:true,opacity:.85,shininess:90,emissive:0x2a4a6a}),x,.2,1.6+(k===1?.5:0));m.rotation.y=R(0,1);scene.add(m);return{m,done:false,t:-1,ph:k}});
+  let placed=0,t0=TT,iceScore=0;
+  tapFn=r=>{const h=r.intersectObjects(ice.filter(o=>!o.done).map(o=>o.m))[0];if(!h)return;const o=ice.find(o=>o.m===h.object);o.done=true;o.t=0;o.from=o.m.position.clone();o.to=new T.Vector3(-.42+placed*.42,.37,-1.2);placed++;good();$('#sc1').textContent=placed+'/3';
+    if(placed===3){iceScore=Math.max(0,40-Math.max(0,TT-t0-6)*2);setTimeout(quiz,1100)}};
+  upd=dt=>{ice.forEach(o=>{if(o.t>=0&&o.t<1){o.t=Math.min(1,o.t+dt*1.6);const p=o.from.clone().lerp(o.to,o.t);p.y+=Math.sin(o.t*Math.PI)*1.4;o.m.position.copy(p);o.m.rotation.y+=dt*6}else if(!o.done)o.m.position.y=.2+Math.sin(TT*3+o.ph*2)*.05});
+    const a=Math.sin(TT*.2)*.15;camAt(Math.sin(a)*6,2.7,5.8,0,.8,-1)};
   $('#sc1').textContent='0/3';
-  const Q=[['Битүүний орой гэр бүлээрээ цадталаа идэж «битүүлдэг».',true],['Битүүн шөнө айл айлаар хэсч золгох нь зөв ёс.',false],['Шинэ оныг өртэй угтахгүйн тулд хуучин оны өр ширээг барагдуулдаг.',true],['Битүүний өдөр гэр орноо цэвэрлэж, хог шороог гаргадаг.',true],['Битүүн орой гэрээ харанхуй орхиж, эрт унтдаг ёстой.',false]];
+  const Q=[['Битүүний орой гэр бүлээрээ цадталаа идэж «битүүлдэг».',true],['Битүүн шөнө айл айлаар хэсч золгох нь зөв ёс.',false],['Шинэ оныг өртэй угтахгүйн тулд хуучин оны өр ширээг барагдуулдаг.',true],['Битүүний өдөр гэр орноо цэвэрлэж, хог шороог гаргадаг.',true],['Битүүн орой гэрийн гэрлээ унтраагаад эрт унтдаг ёстой.',false]];
   let qi=0,right=0,qs=[];
-  function quiz(){qs=shuffle(Q).slice(0,3);const tIce=(performance.now()-t0)/1000;st.dataset.ice=Math.max(0,40-Math.max(0,tIce-6)*2);ask()}
-  function ask(){if(qi>=qs.length)return done(+st.dataset.ice+right*20);const [q,a]=qs[qi];
-    st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#0d1a3a,#1d3a6a);padding:24px 0;display:flex;flex-direction:column;justify-content:center">${snow(14)}<div class="card" style="margin:0 14px 16px;position:relative"><p style="margin:0;color:#8a6a4a;font-weight:700">Битүүний ёс · ${qi+1}/3</p><p style="font-size:19px;font-weight:700;margin:8px 0 0">${q}</p></div>
-    <div class="opts" style="position:relative"><button class="opt" data-a="1">✅ Үнэн</button><button class="opt" data-a="0">❌ Худал</button></div></div>`;
+  function quiz(){tapFn=null;qs=shuffle(Q).slice(0,3);ask()}
+  function ask(){if(qi>=qs.length)return done(iceScore+right*20);const [q,a]=qs[qi];st.innerHTML=`<div class="panel"><div class="card" style="margin-bottom:10px"><p style="margin:0;color:#8a6a4a;font-weight:700">Битүүний ёс · ${qi+1}/3</p><p style="font-size:18px;font-weight:700;margin:6px 0 0">${q}</p></div><div class="opts"><button class="opt" data-a="1">✅ Үнэн</button><button class="opt" data-a="0">❌ Худал</button></div></div>`;
     st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=(b.dataset.a==='1')===a;b.classList.add(ok?'ok':'no');if(ok){right++;good()}else{bad();st.querySelector(`.opt[data-a="${a?1:0}"]`).classList.add('ok')}st.querySelectorAll('.opt').forEach(o=>o.disabled=true);$('#sc1').textContent=right+'/3';setTimeout(()=>{qi++;ask()},900)})}};
-/* 4. МӨР ГАРГАХ — compass */
-GAMES.mur=(i,done)=>{const st=frame(i,'<div class="bar" style="margin-top:8px"><i id="tb" style="width:100%"></i></div>');
-  const D=[['Хойд',0],['Зүүн хойд',45],['Зүүн',90],['Зүүн өмнөд',135],['Өмнөд',180],['Баруун өмнөд',225],['Баруун',270],['Баруун хойд',315]];
-  let round=0,score=0,tl=0,stop=()=>{};
-  function next(){if(round>=5)return done(score);round++;const tgt=pick(D),rot=RI(0,7)*45,TL=7;tl=TL;
-    st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#ffb36a,#ffe2b0 40%,#f4f8fc 41%)"><div style="text-align:center;padding:14px"><div class="card" style="padding:12px"><b>Зурхай (${round}/5):</b> «Энэ жил мөрөө <span style="color:#c8302a;font-size:20px">${tgt[0]}</span> зүг рүү гарга»</div></div>
-     <div id="cp" style="position:relative;width:300px;height:300px;margin:6px auto;border-radius:50%;background:radial-gradient(#fffaf0 55%,#e8cf9a 56%,#e8cf9a 62%,#fff7e8 63%);box-shadow:0 6px 0 #0002"></div>
-     <p style="text-align:center;font-weight:700;color:#5a3a20;margin:4px">🧭 Улаан зүү = <b>Хойд</b>. Зөв зүгийг товш!</p></div>`;
-    const cp=$('#cp');for(let k=0;k<8;k++){const a=(k*45+rot)*Math.PI/180,b=document.createElement('button');b.style.cssText=`position:absolute;left:${150+Math.sin(a)*112-26}px;top:${150-Math.cos(a)*112-26}px;width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 0 #0003;font:800 20px Rubik,system-ui,sans-serif;color:#1f5fae`;b.textContent='●';b.setAttribute('aria-label',D[k][0]);
-      b.onclick=()=>{stop();const ok=D[k]===tgt;if(ok){good();score+=12+Math.round(tl/7*8);b.style.background='#bff0c8';toast('Зөв!')}else{bad();b.style.background='#ffc9c4';const ck=D.indexOf(tgt),ca=(ck*45+rot)*Math.PI/180;cp.children[ck+1]&&(cp.children[ck+1].style.background='#bff0c8')}$('#sc1').textContent=score;setTimeout(next,800)};cp.appendChild(b)}
-    const nd=document.createElement('div');nd.style.cssText=`position:absolute;left:142px;top:60px;width:16px;height:180px;transform:rotate(${rot}deg);transform-origin:8px 90px;pointer-events:none`;nd.innerHTML='<div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:90px solid #c8302a"></div><div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:90px solid #9aa4b0"></div>';cp.insertBefore(nd,cp.firstChild);
-    stop=loop(dt=>{tl-=dt;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,tl/TL*100)+'%';if(tl<=0){stop();bad();toast('Хугацаа дууслаа','#ffd0c0');setTimeout(next,700)}})}
-  cleanup=()=>stop();next()};
-/* 5. ЗОЛГОЛТ */
-GAMES.zolgo=(i,done)=>{const st=frame(i,'<div class="bar" style="margin-top:8px"><i id="tb" style="width:100%"></i></div>');
-  const P={you:{n:'Та',age:'adult',deel:'#1f5fae'},grandpa:{n:'Өвөө',a:78,age:'old',hat:true,deel:'#6a3a8a'},grandma:{n:'Эмээ',a:74,age:'old',hat:true,deel:'#c8302a'},dad:{n:'Аав',a:50,age:'adult',hat:true,deel:'#2f7a5a'},uncle:{n:'Нагац ах',a:44,age:'adult',deel:'#8a5a2a'},sis:{n:'Дүү охин',a:9,age:'kid',deel:'#e85a9a'},bro:{n:'Ах',a:30,age:'adult',deel:'#3a5a9a'},spouse:{n:'Хань',a:27,age:'adult',deel:'#d07a2a'},cousin:{n:'Үеэл дүү',a:17,age:'kid',deel:'#2aa0a0'}};
+/* ================= 4. МӨР ГАРГАХ ================= */
+GAMES.mur=(i,done)=>{newScene('mur');outdoor('dawn');const st=frame(i,'<div class="bar"><i id="tb" style="width:100%"></i></div><div class="q" id="hq"></div>');
+  const D=['Хойд','Зүүн хойд','Зүүн','Зүүн өмнөд','Өмнөд','Баруун өмнөд','Баруун','Баруун хойд'];
+  scene.add(M(new T.CylinderGeometry(2.6,2.7,.16,48),[lam(0xc8a870),lam(0xffffff,{map:TX.compass}),lam(0xc8a870)],0,.08,0));
+  const needle=new T.Group();needle.position.y=.24;const nr=M(new T.ConeGeometry(.18,1.9,4),lam(0xc8302a),0,0,-.95,false);nr.rotation.x=-Math.PI/2;const ng=M(new T.ConeGeometry(.18,1.9,4),lam(0x9aa4b0),0,0,.95,false);ng.rotation.x=Math.PI/2;needle.add(nr,ng,M(new T.SphereGeometry(.18,10,8),lam(0xf2b632)));scene.add(needle);
+  const marks=[];for(let k=0;k<8;k++){const m=M(new T.CylinderGeometry(.36,.4,.24,20),lam(0xf2b632),0,.12,0);scene.add(m);marks.push(m)}
+  const pp=person({deel:0x2f9e5a,belt:0xc8302a});pp.position.set(-3.7,0,1.4);pp.rotation.y=.7;scene.add(pp);const g=ger(1);g.position.set(4.2,0,-5);scene.add(g);
+  let round=0,score=0,rot=0,tgt=0,lock=false;const TLc=7,tm=timer(TLc,()=>{if(lock)return;bad();toast('Хугацаа дууслаа','#ffd0c0');reveal();setTimeout(next,900)});
+  const head=h=>new T.Vector3(Math.sin(h),0,-Math.cos(h));
+  function reveal(){lock=true;marks[tgt].material=lam(0x3fd06a)}
+  function next(){if(round>=5){tm.stop();return done(score)}round++;lock=false;rot=RI(0,7)*Math.PI/4;tgt=RI(0,7);needle.rotation.y=-rot;marks.forEach((m,k)=>{const v=head(rot+k*Math.PI/4).multiplyScalar(3.4);m.position.set(v.x,.12,v.z);m.material=lam(0xf2b632);m.userData.k=k});
+    $('#hq').innerHTML=`Зурхай (${round}/5): «Мөрөө <span style="color:#c8302a;font-size:19px">${D[tgt]}</span> зүг рүү гарга»`;tm.t=TLc;setPose(pp,'down')}
+  tapFn=r=>{if(lock)return;const h=r.intersectObjects(marks)[0];if(!h)return;const k=h.object.userData.k;lock=true;tm.stop();if(k===tgt){good();score+=12+Math.round(Math.max(0,tm.t)/TLc*8);h.object.material=lam(0x3fd06a);toast('Зөв!');setPose(pp,'wave')}else{bad();h.object.material=lam(0xe04a3a);reveal()}$('#sc1').textContent=score;setTimeout(next,1000)};
+  upd=dt=>{if(!lock)tm.tick(dt);animPerson(pp,dt);marks.forEach((m,k)=>m.position.y=.12+(lock?0:Math.sin(TT*4+k)*.04));camAt(0,8,5.6,0,0,.4)};
+  next();$('#sc1').textContent='0';cleanup=()=>tm.stop()};
+/* ================= 5. ЗОЛГОЛТ ================= */
+GAMES.zolgo=(i,done)=>{newScene('zolgo');interior();shift(.2);const st=frame(i,'<div class="bar"><i id="tb" style="width:100%"></i></div><div class="q" id="hq"></div>');
+  const P={grandpa:{n:'Өвөө',a:78,age:'old',hat:true,deel:0x6a3a8a},grandma:{n:'Эмээ',a:74,age:'old',hat:true,deel:0xc8302a},dad:{n:'Аав',a:50,hat:true,deel:0x2f7a5a},uncle:{n:'Нагац ах',a:44,deel:0x8a5a2a},sis:{n:'Дүү охин',a:9,age:'kid',deel:0xe85a9a},bro:{n:'Ах',a:30,deel:0x3a5a9a},spouse:{n:'Хань',a:27,deel:0xd07a2a},cousin:{n:'Үеэл дүү',a:17,age:'kid',deel:0x2aa0a0}};
   const myAge=25,cases=shuffle(['grandpa','grandma','dad','uncle','sis','bro','spouse','cousin','grandpa','sis']);
-  let k=0,score=0,tl=0,stop=()=>{};
-  function next(){if(k>=cases.length)return done(score);const o=P[cases[k]],kind=cases[k]==='spouse'?'none':o.a>myAge?'under':'over';k++;const TL=Math.max(3,5.5-k*.2);tl=TL;
-    st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#fbe6c4,#f3d29e);display:flex;flex-direction:column">
-     <div style="text-align:center;padding:10px;font-weight:800;color:#5a3a20">Шинийн нэгэн · ${k}/${cases.length}</div>
-     <div class="who"><figure>${person({deel:P.you.deel,arms:'down'})}<figcaption>Та<small>${myAge} настай</small></figcaption></figure><figure>${person({deel:o.deel,age:o.age,hat:o.hat,arms:'down'})}<figcaption>${o.n}<small>${o.a} настай</small></figcaption></figure></div>
-     <p style="text-align:center;font-weight:700;margin:6px 14px">Та ${o.n.toLowerCase()}тайгаа яаж золгох вэ?</p>
-     <div class="opts"><button class="opt" data-k="under">🙌 Гарыг нь доороос тулна</button><button class="opt" data-k="over">🤲 Гараа дээрээс нь тавина</button><button class="opt" data-k="none">🙅 Золгохгүй</button></div></div>`;
-    st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{stop();const ok=b.dataset.k===kind;b.classList.add(ok?'ok':'no');if(ok){good();score+=6+Math.round(tl/TL*4)}else{bad();st.querySelector(`.opt[data-k="${kind}"]`).classList.add('ok')}
-      st.querySelectorAll('.opt').forEach(x=>x.disabled=true);$('#sc1').textContent=score;const fig=st.querySelectorAll('.who figure');
-      if(kind!=='none'){fig[0].innerHTML=person({deel:P.you.deel,arms:kind})+fig[0].querySelector('figcaption').outerHTML;fig[1].innerHTML=person({deel:o.deel,age:o.age,hat:o.hat,arms:kind==='under'?'over':'under'})+fig[1].querySelector('figcaption').outerHTML;st.querySelector('.who').style.gap='0px'}
-      const ex=document.createElement('p');ex.style.cssText='text-align:center;margin:8px 14px;font-size:14px;font-weight:600;color:#5a3a20';ex.textContent=kind==='none'?'Эхнэр нөхөр хоёр хоорондоо золгодоггүй.':kind==='under'?'Ахмад хүний гарыг дүү нь доороос нь хүндэтгэн тулна.':'Та ахмад тул дүүгийнхээ гар дээр гараа тавина.';st.firstElementChild.appendChild(ex);setTimeout(next,1300)});
-    stop=loop(dt=>{tl-=dt;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,tl/TL*100)+'%';if(tl<=0){stop();bad();toast('Удаан байна!','#ffd0c0');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);st.querySelector(`.opt[data-k="${kind}"]`).classList.add('ok');setTimeout(next,900)}})}
-  cleanup=()=>stop();next()};
-/* 6. ХӨӨРӨГ */
-GAMES.huurug=(i,done)=>{const st=frame(i,'<div class="bar" style="margin-top:8px"><i id="tb" style="width:100%"></i></div>');
-  const ROUNDS=[[ 'Золгосны дараа хөөргөө гаргана','Баруун гартаа, алгаа дээш харуулан барина','Таглааг нь бага зэрэг сулласан байна','Хоёр тал хөөргөө зэрэг сольж авна','Таглааг нь бага зэрэг онгойлгож үнэрлэнэ','Буцааж мөн адил ёсоор өгнө'],
-   ['Ахмад хүн хөөргөө түрүүлж сунгана','Дүү нь хоёр гараараа хүндэтгэн авна','Хөөргөнд мэргэн үг хэлж, үнэрлэнэ','Таглааг нь буцааж хаана','Алгаа дээш харуулан эзэнд нь буцааж өгнө']];
-  let r=0,mist=0,TL=40,tl=TL,stop=()=>{};
-  function round(){if(r>=ROUNDS.length){stop();return done(Math.max(0,100-mist*12-Math.max(0,(TL-tl)-18)*1.2))}const steps=ROUNDS[r],order=shuffle(steps.map((s,k)=>k));let need=0;
-    st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#e8d6b8,#d8bf94);overflow:auto;padding-bottom:20px"><div style="display:flex;justify-content:center;align-items:flex-end;height:150px;gap:4px">${person({deel:'#2f7a5a',age:'old',hat:true,arms:'give',w:80,h:146})}<div style="transform:scaleX(-1)">${person({deel:'#1f5fae',arms:'give',w:80,h:146})}</div></div>
-     <p style="text-align:center;font-weight:800;margin:6px">Ёсны дарааллыг товш (${r+1}/${ROUNDS.length})</p><div class="steps">${order.map(k=>`<button class="stp" data-k="${k}">${steps[k]}</button>`).join('')}</div></div>`;
-    st.querySelectorAll('.stp').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;if(+b.dataset.k===need){need++;good();b.classList.add('done');b.innerHTML=`<span class="n">${need}.</span>`+b.textContent;if(need>=steps.length){r++;toast('Сайн байна!');setTimeout(round,800)}}else{mist++;bad();b.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:250})}$('#sc1').textContent='❌ '+mist})}
-  stop=loop(dt=>{tl-=dt;const tb=$('#tb');if(tb)tb.style.width=Math.max(0,tl/TL*100)+'%';if(tl<=0){stop();toast('Хугацаа дууслаа','#ffd0c0');setTimeout(()=>done(Math.max(0,r*35-mist*8)),700)}});
-  cleanup=()=>stop();$('#sc1').textContent='❌ 0';round()};
-/* 7. ШАГАЙ — horse race */
-GAMES.shagai=(i,done)=>{const st=frame(i);const SIDES=[['Морь','🐎'],['Тэмээ','🐫'],['Хонь','🐑'],['Ямаа','🐐']],GOAL=12;
-  const racers=[{n:'Та',c:'#1f5fae',p:0},{n:'Өвөө',c:'#6a3a8a',p:0},{n:'Ах',c:'#2f7a5a',p:0},{n:'Дүү',c:'#e85a9a',p:0}];let turn=0,busy=false,order=[],throws=0;
-  st.innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(#bfe3ff,#e8f5ff 30%,#cfe8b0 31%,#a8d080);display:flex;flex-direction:column">
-   <div id="track" style="flex:1;padding:12px 12px 0;display:grid;gap:8px;align-content:center"></div>
-   <div style="padding:8px 14px calc(env(safe-area-inset-bottom) + 12px)"><div id="dice" style="display:flex;justify-content:center;gap:10px;min-height:76px;align-items:center"></div><p id="msg" style="text-align:center;font-weight:700;margin:4px 0;color:#2b4a10">Таны ээлж</p><button class="btn" id="roll">🎲 Шагай хаях</button></div></div>`;
-  function draw(){$('#track').innerHTML=racers.map((r,k)=>`<div style="position:relative;height:52px;background:#fff8;border-radius:12px;border:2px dashed #fff"><div style="position:absolute;right:6px;top:12px;font-size:20px">🏁</div><div style="position:absolute;left:calc(${Math.min(r.p,GOAL)/GOAL*82}% + 4px);top:4px;transition:left .5s;text-align:center"><div style="font-size:30px;line-height:1;transform:scaleX(-1)">🐎</div><div style="font:700 11px Rubik,system-ui,sans-serif;color:${r.c}">${r.n}</div></div></div>`).join('')}
-  function sh(r){return `<div style="width:60px;height:66px;border-radius:14px;background:#fff7e8;box-shadow:0 4px 0 #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;animation:pop2 .35s">${SIDES[r][1]}<span style="font:700 11px Rubik,system-ui,sans-serif">${SIDES[r][0]}</span></div>`}
-  function roll(k){busy=true;const rs=[0,0,0,0].map(()=>{const v=Math.random();return v<.28?0:v<.5?1:v<.76?2:3});let spins=0;tone(300,.05,.06,'square');
-    const iv=setInterval(()=>{$('#dice').innerHTML=[0,0,0,0].map(()=>sh(RI(0,3))).join('');tick();if(++spins>6){clearInterval(iv);$('#dice').innerHTML=rs.map(sh).join('');const m=rs.filter(v=>v===0).length,step=m===4?m+2:m;racers[k].p+=step;
-      $('#msg').textContent=m?`${racers[k].n}: ${m} морь${m===4?' — 4 морь! +2 урамшуулал':''} → ${step} алхам`:`${racers[k].n}: морь буусангүй`;if(m)good();draw();
-      if(racers[k].p>=GOAL){order.push(k);}setTimeout(()=>{busy=false;nextTurn()},k===0?900:1000)}},70)}
-  function nextTurn(){if(order.length||racers.some(r=>r.p>=GOAL)){const rank=racers.map((r,k)=>[k,r.p]).sort((a,b)=>b[1]-a[1]).findIndex(a=>a[0]===0);const win=racers.findIndex(r=>r.p>=GOAL);$('#msg').textContent=`${racers[win].n} түрүүллээ!`;$('#roll').disabled=true;setTimeout(()=>done([100,72,50,32][rank]+(rank===0?0:0)),1200);return}
-    turn=(turn+1)%4;if(turn===0){$('#msg').textContent='Таны ээлж';$('#roll').disabled=false}else{$('#msg').textContent=racers[turn].n+' хаяж байна…';$('#roll').disabled=true;setTimeout(()=>roll(turn),600)}}
-  $('#roll').onclick=()=>{if(busy||turn!==0)return;throws++;$('#roll').disabled=true;roll(0)};
-  draw();cleanup=()=>{busy=true}};
-const stl=document.createElement('style');stl.textContent='@keyframes pop2{from{transform:scale(.4) rotate(-30deg)}to{transform:none}}';document.head.appendChild(stl);
-window.__TS={stages:STAGES,finish,menu,playStage};
+  const me=person({deel:0x1f5fae});me.position.set(-.68,0,0);me.rotation.y=Math.PI/2;scene.add(me);let other=null,k=0,score=0,kind='',lock=false,TLc=5;const tm=timer(5,()=>{if(lock)return;bad();toast('Удаан байна!','#ffd0c0');answer(null)});
+  function next(){if(k>=cases.length){tm.stop();return done(score)}const id=cases[k],o=P[id];kind=id==='spouse'?'none':o.a>myAge?'under':'over';k++;TLc=Math.max(3,5.5-k*.2);tm.setMax(TLc);tm.t=TLc;lock=false;
+    if(other)scene.remove(other);other=person({deel:o.deel,age:o.age,hat:o.hat});other.position.set(o.age==='kid'?.5:.68,0,0);other.rotation.y=-Math.PI/2;scene.add(other);setPose(me,'down');setPose(other,'down');
+    $('#hq').innerHTML=`${k}/${cases.length} · Та <b>(${myAge})</b> ба <b style="color:#c8302a">${o.n} (${o.a})</b> — яаж золгох вэ?`;
+    st.innerHTML=`<div class="panel"><div class="opts"><button class="opt" data-k="under">🙌 Гарыг нь доороос тулна</button><button class="opt" data-k="over">🤲 Гараа дээрээс нь тавина</button><button class="opt" data-k="none">🙅 Золгохгүй</button></div><p id="ex" style="text-align:center;margin:8px 0 0;font-weight:700;min-height:20px;font-size:14px"></p></div>`;
+    st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.k,b))}
+  function answer(a,b){if(lock)return;lock=true;tm.stop();const ok=a===kind;if(b)b.classList.add(ok?'ok':'no');st.querySelector(`.opt[data-k="${kind}"]`).classList.add('ok');st.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    if(ok){good();score+=6+Math.round(Math.max(0,tm.t)/TLc*4)}else bad();$('#sc1').textContent=score;
+    if(kind!=='none'){setPose(me,kind);setPose(other,kind==='under'?'over':'under')}
+    $('#ex').textContent=kind==='none'?'Эхнэр нөхөр хоёр хоорондоо золгодоггүй.':kind==='under'?'Ахмадын гарыг дүү нь доороос нь хүндэтгэн тулна.':'Та ахмад тул дүүгийнхээ гар дээр гараа тавина.';setTimeout(next,1500)}
+  upd=dt=>{if(!lock)tm.tick(dt);animPerson(me,dt);if(other)animPerson(other,dt);me.userData.head.rotation.y=kind==='none'&&lock?Math.sin(TT*10)*.3:0;camAt(0,1.9,4.3,0,1.4,0)};
+  next();cleanup=()=>{tm.stop();shift(0)}};
+/* ================= 6. ХӨӨРӨГ ================= */
+GAMES.huurug=(i,done)=>{newScene('huurug');interior();shift(.3);const st=frame(i,'<div class="bar"><i id="tb" style="width:100%"></i></div>');
+  const a=person({deel:0x2f7a5a,age:'old',hat:true});a.position.set(-.72,0,0);a.rotation.y=Math.PI/2;const b=person({deel:0x1f5fae,hat:true});b.position.set(.72,0,0);b.rotation.y=-Math.PI/2;scene.add(a,b);
+  const bot=new T.Group();bot.add(M(new T.CylinderGeometry(.09,.11,.26,12),lam(0x3aa58a)));bot.add(M(new T.SphereGeometry(.06,8,8),lam(0xc8302a),0,.16,0));bot.add(M(new T.CylinderGeometry(.02,.02,.04,6),lam(0xf2b632),0,.22,0));scene.add(bot);
+  const ROUNDS=[['Золгосны дараа хөөргөө гаргана','Баруун гартаа, алгаа дээш харуулан барина','Таглааг нь бага зэрэг сулласан байна','Хоёр тал хөөргөө зэрэг сольж авна','Таглааг нь бага зэрэг онгойлгож үнэрлэнэ','Буцааж мөн адил ёсоор өгнө'],
+   ['Ахмад хүн хөөргөө түрүүлж сунгана','Дүү нь хоёр гараараа хүндэтгэн авна','Хөөргөнд сайхан үг хэлж, үнэрлэнэ','Таглааг нь буцааж хаана','Алгаа дээш харуулан эзэнд нь буцааж өгнө']];
+  let r=0,mist=0,holder=a,fin=false;const TL=40,tm=timer(TL,()=>{if(fin)return;fin=true;toast('Хугацаа дууслаа','#ffd0c0');setTimeout(()=>done(Math.max(0,r*35-mist*8)),700)});
+  function round(){if(r>=ROUNDS.length){fin=true;tm.stop();return done(Math.max(0,100-mist*12-Math.max(0,(TL-tm.t)-18)*1.2))}const steps=ROUNDS[r],order=shuffle(steps.map((s,k)=>k));let need=0;setPose(a,'give');setPose(b,'down');holder=a;
+    st.innerHTML=`<div class="panel"><p style="text-align:center;font-weight:800;margin:0 0 8px">Ёсны дарааллыг товш (${r+1}/${ROUNDS.length})</p><div class="steps">${order.map(k=>`<button class="stp" data-k="${k}">${steps[k]}</button>`).join('')}</div></div>`;
+    st.querySelectorAll('.stp').forEach(bt=>bt.onclick=()=>{if(bt.classList.contains('done')||fin)return;if(+bt.dataset.k===need){need++;good();bt.classList.add('done');bt.innerHTML=`<span class="n">${need}.</span>`+bt.textContent;
+        if(need%2===0){holder=holder===a?b:a;setPose(holder,'give');setPose(holder===a?b:a,'down')}else setPose(holder===a?b:a,'give');
+        if(need>=steps.length){r++;toast('Сайн байна!');setTimeout(round,900)}}else{mist++;bad();bt.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:250})}$('#sc1').textContent='❌ '+mist})}
+  const wp=new T.Vector3(),up=new T.Vector3(0,.12,0);upd=dt=>{tm.tick(dt);animPerson(a,dt);animPerson(b,dt);holder.userData.arms[1].userData.hand.getWorldPosition(wp);bot.position.lerp(wp.add(up),Math.min(1,dt*8));camAt(.4,2.1,3.6,0,1.45,0)};
+  $('#sc1').textContent='❌ 0';round();cleanup=()=>{fin=true;tm.stop();shift(0)}};
+/* ================= 7. ШАГАЙ ================= */
+GAMES.shagai=(i,done)=>{newScene('shagai');interior();shift(.14);const st=frame(i);const GOAL=12,NAMES=['Морь','Тэмээ','Хонь','Ямаа'];
+  const racers=[{n:'Та',c:0x1f5fae,hc:0x6a4020},{n:'Өвөө',c:0x6a3a8a,hc:0xe8e0d0},{n:'Ах',c:0x2f7a5a,hc:0x3a2414},{n:'Дүү',c:0xe85a9a,hc:0xb07a40}].map((r,k)=>{const h=horse(r.hc,r.c);h.scale.setScalar(.55);const x=-1.35+k*.9;h.position.set(x,0,.4);h.rotation.y=Math.PI/2;scene.add(h);
+    scene.add(M(new T.BoxGeometry(.04,.01,5.4),new T.MeshBasicMaterial({color:0xfff7e8}),x+.45,.02,-2.1,false));return{...r,h,p:0,x}});
+  scene.add(M(new T.BoxGeometry(3.8,.02,.14),lam(0xf2b632),0,.02,-4.6,false));[-1.9,1.9].forEach(x=>{scene.add(M(new T.BoxGeometry(.06,1.2,.06),lam(0x6a3a1a),x,.6,-4.6));scene.add(M(new T.BoxGeometry(.02,.32,.5),lam(0xc8302a),x,1.05,-4.35))});
+  const sh=[0,1,2,3].map(()=>{const s=shagai();s.position.set(0,-5,0);scene.add(s);return{s,t:-1}});
+  st.innerHTML=`<div class="panel"><div class="dice" id="dice"></div><p id="msg" style="text-align:center;font-weight:800;margin:6px 0 0">Таны ээлж</p><button class="btn" id="roll">🎲 Шагай хаях</button></div>`;
+  let turn=0,busy=false,ended=false;
+  function throwS(k){busy=true;const res=[0,0,0,0].map(()=>{const v=Math.random();return v<.28?0:v<.5?1:v<.76?2:3});$('#dice').innerHTML='';
+    sh.forEach((o,j)=>{o.t=0;o.from=new T.Vector3(R(-.4,.4),2.4,4.2);o.to=new T.Vector3(-1.05+j*.7+R(-.12,.12),res[j]<2?.13:.17,1.9+R(-.15,.15));o.ax=new T.Vector3(R(-1,1),R(-1,1),R(-1,1)).normalize();o.w=R(10,16);
+      o.q0=new T.Quaternion().setFromEuler(new T.Euler(R(0,6),R(0,6),R(0,6)));o.qt=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),R(-.6,.6)).multiply(SH_Q[res[j]])});
+    tone(300,.06,.06,'square');setTimeout(()=>{if(ended)return;const m=res.filter(v=>v===0).length,step=m===4?6:m;racers[k].p+=step;$('#dice').innerHTML=res.map(v=>`<span>${['🐎','🐫','🐑','🐐'][v]} ${NAMES[v]}</span>`).join('');
+      $('#msg').textContent=m?`${racers[k].n}: ${m} морь${m===4?' — 4 морь! +2 урамшуулал':''} → ${step} алхам`:`${racers[k].n}: морь буусангүй`;if(m)good();setTimeout(()=>{busy=false;nextTurn()},k===0?900:1100)},1250)}
+  function nextTurn(){if(ended)return;const w=racers.findIndex(r=>r.p>=GOAL);if(w>=0){ended=true;const rank=racers.map((r,k)=>[k,r.p]).sort((a,b)=>b[1]-a[1]).findIndex(a=>a[0]===0);$('#msg').textContent=`${racers[w].n} түрүүллээ!`;$('#roll').disabled=true;setTimeout(()=>done([100,72,50,32][rank]),1500);return}
+    turn=(turn+1)%4;if(turn===0){$('#msg').textContent='Таны ээлж';$('#roll').disabled=false}else{$('#msg').textContent=racers[turn].n+' хаяж байна…';$('#roll').disabled=true;setTimeout(()=>{if(!ended)throwS(turn)},650)}}
+  $('#roll').onclick=()=>{if(busy||turn!==0||ended)return;ac();$('#roll').disabled=true;throwS(0)};
+  upd=dt=>{sh.forEach(o=>{if(o.t<0||o.t>=1)return;o.t=Math.min(1,o.t+dt/1.1);const t=o.t,p=o.from.clone().lerp(o.to,Math.min(1,t/.75));p.y=t<.75?lerp(o.from.y,o.to.y,t/.75)+Math.sin(t/.75*Math.PI)*1.2:o.to.y+Math.abs(Math.sin((t-.75)*20))*.12*(1-t)*4;o.s.position.copy(p);
+      const spin=new T.Quaternion().setFromAxisAngle(o.ax,o.w*Math.min(t,.75)).multiply(o.q0);if(t<.6)o.s.quaternion.copy(spin);else o.s.quaternion.copy(spin.slerp(o.qt,Math.min(1,(t-.6)/.3)));if(t>=1){o.s.quaternion.copy(o.qt);clack()}});
+    racers.forEach(r=>{const tz=.4-Math.min(r.p,GOAL)/GOAL*5,mv=r.h.position.z-tz>.02;r.h.position.z=lerp(r.h.position.z,tz,Math.min(1,dt*2.5));r.h.userData.legs.forEach((l,j)=>l.rotation.z=mv?Math.sin(TT*16+j*1.6)*.6:0);r.h.position.y=mv?Math.abs(Math.sin(TT*16))*.06:0});
+    camAt(0,4.6,5.6,0,0,-1.2)};
+  $('#sc1').textContent='🏁 12';cleanup=()=>{ended=true;shift(0)}};
+window.__TS={stages:STAGES,finish,menu,playStage,get scene(){return scene}};
 menu();
 })();
 </script>
